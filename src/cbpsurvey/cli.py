@@ -175,6 +175,52 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
         log.info("Froze %s -> %s", frozen["criteria"], args.output)
 
 
+def _vet_parser(sub: argparse._SubParsersAction) -> None:
+    vet = sub.add_parser("vet", help="Step 5: novelty checks, vetting and ranked shortlist")
+    actions = vet.add_subparsers(dest="action", required=True)
+
+    refs = actions.add_parser("references", help="Download novelty reference tables")
+    refs.add_argument("--dir", type=Path, default=Path("data/raw/novelty"))
+    refs.add_argument("--refresh", action="store_true")
+
+    short = actions.add_parser("shortlist", help="Apply frozen criteria and rank candidates")
+    short.add_argument("run_dir", type=Path)
+    short.add_argument("--catalog", type=Path, required=True, help="selected_<name>.csv")
+    short.add_argument("--criteria", type=Path, default=Path("config/thresholds.yaml"))
+    short.add_argument("--refs", type=Path, default=Path("data/raw/novelty"))
+    short.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    short.add_argument("--out", type=Path, required=True)
+
+
+def _run_vet(args: argparse.Namespace) -> None:
+    from .vetting import novelty
+
+    if args.action == "references":
+        for name, entry in novelty.fetch_references(args.dir, args.refresh).items():
+            log.info("%-12s %7d rows  %s", name, entry["rows"], entry.get("retrieved_utc", ""))
+    elif args.action == "shortlist":
+        import pandas as pd
+
+        from .sensitivity.thresholds import load_criteria
+        from .vetting.shortlist import build_shortlist
+
+        catalog = pd.read_csv(args.catalog, dtype={"target": str})
+        summary = build_shortlist(
+            args.run_dir,
+            load_criteria(args.criteria),
+            catalog,
+            novelty.load_references(args.refs),
+            args.cache,
+            args.out,
+        )
+        log.info(
+            "%d candidates after criteria: %d known, %d shortlisted",
+            summary["candidates_after_criteria"],
+            summary["known_recoveries"],
+            summary["shortlist"],
+        )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cbps", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -182,6 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
     _catalog_parser(sub)
     _search_parser(sub)
     _sensitivity_parser(sub)
+    _vet_parser(sub)
     return parser
 
 
@@ -197,6 +244,8 @@ def main(argv: list[str] | None = None) -> int:
             _run_search(args)
         elif args.stage == "sensitivity":
             _run_sensitivity(args)
+        elif args.stage == "vet":
+            _run_vet(args)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         log.error("%s", exc)
         return 1
