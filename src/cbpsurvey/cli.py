@@ -105,12 +105,65 @@ def _run_search(args: argparse.Namespace) -> None:
             log.info("Wrote %s", path)
 
 
+def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
+    sens = sub.add_parser("sensitivity", help="Step 4: recovery, injections, frozen criteria")
+    actions = sens.add_subparsers(dest="action", required=True)
+
+    bench = actions.add_parser("benchmark-catalog", help="Binary-only rows for known CBP hosts")
+    bench.add_argument("snapshot", type=Path)
+    bench.add_argument("--out", type=Path, default=Path("benchmarks/benchmark_catalog.csv"))
+
+    known = actions.add_parser("known", help="Blind search of the known-planet controls")
+    known.add_argument("--catalog", type=Path, default=Path("benchmarks/benchmark_catalog.csv"))
+    known.add_argument("--out", type=Path, required=True)
+    known.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    known.add_argument("--workers", type=int, default=3)
+    known.add_argument("--overwrite", action="store_true")
+
+    score = actions.add_parser("score-known", help="Compare control events with publications")
+    score.add_argument("run_dir", type=Path)
+    score.add_argument("--criteria", type=Path, help="Frozen thresholds YAML")
+
+    inj = actions.add_parser("inject", help="Injection-recovery and nulls on a seeded sample")
+    inj.add_argument("catalog", type=Path)
+    inj.add_argument("--out", type=Path, required=True)
+    inj.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    inj.add_argument("--size", type=int, default=50)
+    inj.add_argument("--seed", type=int, default=80081)
+    inj.add_argument("--workers", type=int, default=50, help="Processes (capped at 50)")
+
+    freeze = actions.add_parser("freeze", help="Choose and freeze candidate criteria")
+    freeze.add_argument("run_dir", type=Path)
+    freeze.add_argument("--output", type=Path, default=Path("config/thresholds.yaml"))
+    freeze.add_argument("--max-null-events", type=int, default=0)
+
+
+def _run_sensitivity(args: argparse.Namespace) -> None:
+    from .sensitivity import commands, thresholds
+
+    if args.action == "benchmark-catalog":
+        log.info("Wrote %s", commands.write_benchmark_catalog(args.snapshot, args.out))
+    elif args.action == "known":
+        commands.run_known(args.catalog, args.out, args.cache, args.workers, args.overwrite)
+    elif args.action == "score-known":
+        for path in commands.score_known(args.run_dir, args.criteria):
+            log.info("Wrote %s", path)
+    elif args.action == "inject":
+        commands.run_injections(
+            args.catalog, args.out, args.cache, args.size, args.workers, args.seed
+        )
+    elif args.action == "freeze":
+        frozen = thresholds.freeze(args.run_dir, args.output, args.max_null_events)
+        log.info("Froze %s -> %s", frozen["criteria"], args.output)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cbps", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="stage", required=True)
     _catalog_parser(sub)
     _search_parser(sub)
+    _sensitivity_parser(sub)
     return parser
 
 
@@ -124,6 +177,8 @@ def main(argv: list[str] | None = None) -> int:
             _run_catalog(args)
         elif args.stage == "search":
             _run_search(args)
+        elif args.stage == "sensitivity":
+            _run_sensitivity(args)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         log.error("%s", exc)
         return 1
