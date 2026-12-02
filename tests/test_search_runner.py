@@ -121,3 +121,25 @@ def test_cli_search_fetch(tmp_path, catalog, monkeypatch):
     )
     assert cli.main(["search", "fetch", str(catalog), "--cache", str(tmp_path / "c")]) == 0
     assert (tmp_path / "c" / "fetch_selected.json").exists()
+
+
+def test_safe_workers_respects_load_and_memory(monkeypatch):
+    from cbpsurvey.search import pool
+
+    monkeypatch.setattr(pool, "free_cores", lambda: 30.7)
+    monkeypatch.setattr(pool, "available_memory_gb", lambda: 1000.0)
+    assert pool.safe_workers(46) == 30
+    monkeypatch.setattr(pool, "available_memory_gb", lambda: 40.0)
+    assert pool.safe_workers(46) == 10
+    monkeypatch.setattr(pool, "free_cores", lambda: -5.0)
+    assert pool.safe_workers(46) == 1
+    monkeypatch.setattr(pool, "free_cores", lambda: 99.0)
+    monkeypatch.setattr(pool, "available_memory_gb", lambda: 1e6)
+    assert pool.safe_workers(80) == 50
+
+
+def test_resource_probes_return_numbers():
+    from cbpsurvey.search import pool
+
+    assert pool.available_memory_gb() > 0
+    assert isinstance(pool.free_cores(), float)
