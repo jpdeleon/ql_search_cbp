@@ -21,6 +21,7 @@ Quicklook supplies the `ql run --circumbinary-search` command. Its design includ
 | Step | Command | Documentation |
 | --- | --- | --- |
 | 1. EB target table | `uv run cbps catalog fetch / build / select` | [docs/catalog.md](docs/catalog.md) |
+| 2–3. Blind search and survey tables | `uv run cbps search run / aggregate` | [docs/search.md](docs/search.md) |
 
 Install with `uv sync`. Run tests with `uv run pytest`.
 

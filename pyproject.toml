@@ -16,6 +16,11 @@ dependencies = [
 [project.scripts]
 cbps = "cbpsurvey.cli:main"
 
+[project.optional-dependencies]
+search = [
+    "quicklook-package[precession]",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
@@ -41,3 +46,6 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.uv.sources]
+quicklook-package = { git = "https://github.com/jpdeleon/quicklook", rev = "4ba01b97d3f901fd547fa968f6aa21254f90dc81" }
