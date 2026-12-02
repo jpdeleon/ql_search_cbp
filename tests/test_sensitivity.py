@@ -316,3 +316,138 @@ def test_repeated_phase_matches_survey_funnel():
     event = dict(snr=20, delta_bic_systematics=50, repeated_phase=True)
     assert not criteria.passes(event)
     assert thresholds.Criteria(7, 10, False, exclude_repeated_phase=False).passes(event)
+
+
+def high_passed_std(time, values, days=1.0):
+    window = max(5, round(days / np.median(np.diff(time))))
+    smooth = pd.Series(values).rolling(window, center=True, min_periods=1).median()
+    return float(np.std(values - smooth.to_numpy()))
+
+
+def test_null_flux_keeps_slow_variability_and_fast_noise_level():
+    # Variable star: 5 ppt, 3-day variability the binary model does not capture,
+    # on top of 1 ppt white noise. The null must keep the slow signal and match
+    # the 1 ppt noise on transit timescales, not the 5 ppt total scatter.
+    frame = synthetic_frame(days=12.0)
+    time = frame.time.to_numpy()
+    slow = 5e-3 * np.sin(2 * np.pi * (time - time[0]) / 3.0)
+    flat = frame.normalized_input.to_numpy() + slow
+    frame = frame.assign(normalized_input=flat, flux=flat * 1000.0, raw_flux=flat * 1000.0)
+    out = inject.null_flux(
+        frame, time, dict(epoch_bjd=2459000.0, period_days=PERIOD), np.random.default_rng(4)
+    )
+    outside = ~frame.eclipse_mask.to_numpy()
+    null_flat = out / 1000.0
+    assert high_passed_std(time[outside], null_flat[outside]) == pytest.approx(1e-3, rel=0.35)
+    kept = np.corrcoef(null_flat[outside] - 1, slow[outside])[0, 1]
+    assert kept > 0.9
+
+
+def test_slow_component_is_gap_and_eclipse_aware():
+    time = np.r_[np.arange(0, 3, 0.01), np.arange(5, 8, 0.01)]
+    residual = np.r_[np.full(300, 2e-3), np.full(300, -2e-3)]
+    valid = np.ones(len(time), bool)
+    valid[100:110] = False  # an eclipse: excluded, then interpolated
+    residual[100:110] = -0.2
+    slow = inject.slow_component(time, residual, valid, window_days=1.0)
+    assert np.allclose(slow[:300], 2e-3) and np.allclose(slow[300:], -2e-3)
+
+
+def binned_std(time, values, hours=2.0):
+    keys = np.floor(time / (hours / 24)).astype(int)
+    means = pd.Series(values).groupby(keys).mean()
+    return float(np.std(means))
+
+
+def test_fast_noise_matches_hour_scale_red_noise():
+    # Quiet star whose residual has 0.2 ppt red noise on ~2 h timescales under
+    # 0.4 ppt white noise: an AR(1) at the cadence underestimates binned scatter.
+    rng = np.random.default_rng(7)
+    time = 2459000.0 + np.arange(0, 20, EXPOSURE)
+    red = inject.ar1_noise(time, 1.0, np.exp(-EXPOSURE / (2 / 24)), rng)
+    fast = rng.normal(0, 4e-4, len(time)) + 2e-4 * red / np.std(red)
+    outside = np.ones(len(time), bool)
+    noise = inject.fast_noise(time, fast, outside, np.random.default_rng(8))
+    assert binned_std(time, noise) == pytest.approx(binned_std(time, fast), rel=0.3)
+    white = rng.normal(0, 4e-4, len(time))
+    plain = inject.fast_noise(time, white, outside, np.random.default_rng(9))
+    assert binned_std(time, plain) == pytest.approx(binned_std(time, white), rel=0.35)
+
+
+def old_record(tmp_path, target="TIC 1", **extra):
+    config = dict(
+        catalog=str(tmp_path),
+        out_dir=str(tmp_path),
+        cache_dir=str(tmp_path),
+        depths_ppt=[8.0],
+        durations_hours=[4.0],
+        centers_per_class=1,
+        n_nulls=2,
+        seed=80081,
+        quality_bitmask="default",
+        fluxtype="pdcsap",
+        max_segments=4,
+    )
+    record = dict(
+        target=target,
+        mission="TESS",
+        status="ok",
+        config=config,
+        trials=[dict(center_bjd=1.0, matched=[], sham_match=False)],
+        null_events=[[]],
+        binary_period_days=PERIOD,
+        **extra,
+    )
+    path = inject.result_path(tmp_path, target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record))
+    return path
+
+
+def test_rerun_nulls_replaces_only_nulls(tmp_path, monkeypatch):
+    path = old_record(tmp_path)
+    frame = synthetic_frame()
+    sources = [dict(exposure_days=EXPOSURE, segment=1)]
+    monkeypatch.setattr(inject, "load_frame", lambda t, m, c: ({}, frame.copy(), sources))
+    qc = pytest.importorskip("quicklook.circumbinary")
+
+    monkeypatch.setattr(qc, "search", fake_search)
+    assert inject.rerun_nulls(tmp_path, "TIC 1")["status"] == "ok"
+    record = json.loads(path.read_text())
+    assert record["null_model"] == inject.NULL_MODEL
+    assert len(record["null_events"]) == 2
+    assert record["trials"] == [dict(center_bjd=1.0, matched=[], sham_match=False)]
+    assert inject.rerun_nulls(tmp_path, "TIC 1")["status"] == "skipped"
+
+
+def test_rerun_nulls_keeps_record_on_failure(tmp_path, monkeypatch):
+    path = old_record(tmp_path)
+    before = path.read_text()
+
+    def broken(*args):
+        raise ValueError("no light curve")
+
+    monkeypatch.setattr(inject, "load_frame", broken)
+    pytest.importorskip("quicklook.circumbinary")
+    result = inject.rerun_nulls(tmp_path, "TIC 1")
+    assert result["status"] == "failed" and "no light curve" in result["error"]
+    assert path.read_text() == before
+
+
+def test_freeze_refuses_mixed_null_models(tmp_path):
+    from cbpsurvey.sensitivity import thresholds
+
+    old_record(tmp_path, "TIC 1")
+    old_record(tmp_path, "TIC 2", null_model=inject.NULL_MODEL)
+    with pytest.raises(ValueError, match="Mixed null models"):
+        thresholds.load_results(tmp_path)
+
+
+def test_cli_renull(tmp_path, monkeypatch):
+    from cbpsurvey.sensitivity import commands
+
+    old_record(tmp_path, "TIC 1", null_model=inject.NULL_MODEL)
+    seen = []
+    monkeypatch.setattr(commands, "run_parallel", lambda fn, jobs, workers: seen.extend(jobs) or [])
+    assert cli.main(["sensitivity", "renull", str(tmp_path), "--workers", "2"]) == 0
+    assert seen == [(tmp_path, "TIC 1")]

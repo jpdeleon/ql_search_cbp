@@ -78,13 +78,14 @@ def _tag(events: list[dict], period: float, reference: list[dict] = ()) -> list[
 
 def load_results(directory: Path) -> tuple[pd.DataFrame, list[dict], dict]:
     """Return (trials, null curves, metadata) from an injection run directory."""
-    trials, nulls, failed, files = [], [], [], []
+    trials, nulls, failed, files, models = [], [], [], [], set()
     for path in sorted((Path(directory) / "injections").glob("*.json")):
         files.append(path)
         record = json.loads(path.read_text())
         if record["status"] != "ok":
             failed.append(record["target"])
             continue
+        models.add(record.get("null_model", "single-scale-ar1"))
         days = record.get("baseline_days", np.nan)
         period = record.get("binary_period_days", np.nan)
         control = record.get("sham_events", [])
@@ -98,7 +99,14 @@ def load_results(directory: Path) -> tuple[pd.DataFrame, list[dict], dict]:
     if not files:
         raise ValueError(f"No injection results in {directory}")
     digest = hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
-    meta = dict(targets=len(files), failed=failed, results_sha256=digest)
+    if len(models) > 1:
+        raise ValueError(f"Mixed null models in {directory}: {sorted(models)}; run renull")
+    meta = dict(
+        targets=len(files),
+        failed=failed,
+        results_sha256=digest,
+        null_model=next(iter(models), None),
+    )
     return pd.DataFrame(trials), nulls, meta
 
 

@@ -16,7 +16,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from cbpsurvey.sensitivity.inject import InjectionConfig, load_frame
+from cbpsurvey.sensitivity.inject import (
+    InjectionConfig,
+    fast_noise,
+    load_frame,
+    slow_component,
+)
 
 BIN_HOURS = (0.5, 2.0, 6.0)
 HIGH_PASS_DAYS = 1.0  # remove structure slower than this before comparing
@@ -71,9 +76,17 @@ def compare(run_dir: str, target: str) -> None:
     pairs = outside[1:] & outside[:-1] & (np.diff(time) < 1.5 * cadence)
     clipped = np.clip(residual, -4 * scatter, 4 * scatter)
     rho = float(np.clip(np.corrcoef(clipped[:-1][pairs], clipped[1:][pairs])[0, 1], -0.95, 0.95))
-    noise = ar1_noise(time, scatter, rho, np.random.default_rng(0))
-    print(f"\n{target}: point scatter {scatter * 1e3:.3f} ppt, lag-one rho {rho:.3f}")
-    t, real_all, null_all = time[outside], residual[outside], noise[outside]
+    old = ar1_noise(time, scatter, rho, np.random.default_rng(0))
+    slow = slow_component(time, residual, outside)
+    fast = np.where(np.isfinite(residual), residual - slow, 0.0)
+    new = slow + fast_noise(time, fast, outside, np.random.default_rng(0))
+    print(f"\n{target}: total scatter {scatter * 1e3:.3f} ppt (rho {rho:.3f})")
+    for label, noise in (("single-scale null", old), ("two-scale null", new)):
+        report(label, time[outside], residual[outside], noise[outside])
+
+
+def report(label: str, t: np.ndarray, real_all: np.ndarray, null_all: np.ndarray) -> None:
+    print(f"  {label}")
     real_hp, null_hp = high_pass(t, real_all), high_pass(t, null_all)
     print("   bin     real_ppt  null_ppt  null/real | high-passed: real_ppt  null_ppt  null/real")
     for hours in BIN_HOURS:

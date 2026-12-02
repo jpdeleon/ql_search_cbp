@@ -68,3 +68,10 @@ def run_injections(
     jobs = [(t, m, config) for t, m in sample if not inject.result_path(out_dir, t).exists()]
     run_parallel(inject.run_target, jobs, workers)
     return out_dir
+
+
+def rerun_nulls(run_dir: Path, workers: int) -> list[dict]:
+    """Re-simulate nulls of every completed record with the current null model."""
+    paths = sorted((Path(run_dir) / "injections").glob("*.json"))
+    targets = [json.loads(p.read_text())["target"] for p in paths]
+    return run_parallel(inject.rerun_nulls, [(Path(run_dir), t) for t in targets], workers)

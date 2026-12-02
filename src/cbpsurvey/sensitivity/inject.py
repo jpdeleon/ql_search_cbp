@@ -2,8 +2,11 @@
 
 Planet transits are injected into the mission flux *before* Quicklook fits
 and removes the binary, so recovery includes eclipse-subtraction losses.
-The injection profile, eligible-window rule and null simulation follow
-Quicklook's ``scripts/benchmark_circumbinary.py`` (validation report).
+The injection profile and eligible-window rule follow Quicklook's
+``scripts/benchmark_circumbinary.py``. The null simulation extends it to two
+timescales (see ``null_flux``): a single AR(1) fitted to the total scatter put
+day-scale stellar variability onto transit timescales and made nulls 3-6x
+noisier than the data for variable stars and too quiet for quiet ones.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from ..search.lightcurves import fetch_lightcurves, safe_name
 
@@ -32,6 +36,16 @@ EVENT_KEYS = (
     "eclipse_overlap",
     "recurrent_contact",
 )
+# Two-scale nulls keep observed residual structure slower than this (days) and
+# simulate only faster noise; chunks split at gaps like Quicklook's detrending.
+SLOW_WINDOW_DAYS = 1.0
+CHUNK_GAP_DAYS = 0.5
+# Recorded with every null set so results from different null models never mix.
+NULL_MODEL = "two-scale-surrogate"
+NULL_STREAM = 1
+# Fast-noise surrogates: robust clipping level and minimum chunk size.
+OUTLIER_SIGMA = 5.0
+MIN_CHUNK_POINTS = 20
 
 
 @dataclass(frozen=True)
@@ -74,34 +88,102 @@ def matches(events, center, duration):
     return [event for event in events if abs(event["t0"] - center) <= duration / 2]
 
 
+def slow_component(time, residual, valid, window_days=SLOW_WINDOW_DAYS):
+    """Running median of ``residual`` over ``window_days`` within each data chunk.
+
+    Only ``valid`` (out-of-eclipse) points enter the median; the rest are
+    interpolated from neighbors. Chunks split at gaps longer than CHUNK_GAP_DAYS,
+    as in Quicklook's detrending, so no structure leaks across gaps.
+    """
+    slow = np.zeros(len(time))
+    cadence = np.median(np.diff(time))
+    window = max(5, round(window_days / cadence))
+    for idx in chunks(time):
+        values = np.where(valid[idx], residual[idx], np.nan)
+        if not np.isfinite(values).any():
+            continue
+        median = pd.Series(values).rolling(window, center=True, min_periods=1).median()
+        slow[idx] = median.interpolate(limit_direction="both").to_numpy()
+    return slow
+
+
+def ar1_noise(time, scatter, rho, rng):
+    """Lag-one correlated Gaussian noise that restarts after every gap."""
+    cadence = np.median(np.diff(time))
+    noise = rng.normal(0, scatter, len(time))
+    gaps = np.r_[True, np.diff(time) >= 1.5 * cadence]
+    for i in range(1, len(time)):
+        if not gaps[i]:
+            noise[i] = rho * noise[i - 1] + np.sqrt(1 - rho**2) * noise[i]
+    return noise
+
+
+def chunks(time, gap_days=CHUNK_GAP_DAYS):
+    """Index arrays of continuous data, split at gaps longer than ``gap_days``."""
+    return np.split(np.arange(len(time)), np.where(np.diff(time) > gap_days)[0] + 1)
+
+
+def surrogate(values, valid, rng):
+    """Gaussian noise with the power spectrum of ``values[valid]`` (random Fourier phases).
+
+    Invalid points (eclipses) are zeroed before the transform and the result is
+    rescaled for their share; outliers beyond OUTLIER_SIGMA robust sigma are
+    clipped so flares and isolated dips do not set the noise level.
+    """
+    good = valid & np.isfinite(values)
+    if good.sum() < MIN_CHUNK_POINTS:
+        return np.zeros(len(values))
+    center = np.median(values[good])
+    sigma = 1.4826 * np.median(np.abs(values[good] - center))
+    x = np.where(good, np.clip(values - center, -OUTLIER_SIGMA * sigma, OUTLIER_SIGMA * sigma), 0)
+    amplitude = np.abs(np.fft.rfft(x))
+    amplitude[0] = 0.0
+    phases = np.exp(2j * np.pi * rng.uniform(size=len(amplitude)))
+    return np.fft.irfft(amplitude * phases, len(x)) / np.sqrt(good.mean())
+
+
+def fast_noise(time, fast, outside, rng):
+    """Noise with the observed high-passed residual's spectrum, chunk by chunk."""
+    noise = np.zeros(len(time))
+    for idx in chunks(time):
+        noise[idx] = surrogate(fast[idx], outside[idx], rng)
+    return noise
+
+
+def eclipse_shape_error(time, residual, fit, inside):
+    """Phase-binned median residual inside eclipses (imperfect eclipse model)."""
+    cadence = np.median(np.diff(time))
+    phase = ((time - fit["epoch_bjd"]) / fit["period_days"]) % 1
+    bins = np.floor(phase * np.ceil(fit["period_days"] / cadence)).astype(int)
+    shape = np.zeros(len(time))
+    for b in np.unique(bins[inside]):
+        members = (bins == b) & inside
+        shape[members] = np.median(residual[members])
+    return shape
+
+
 def null_flux(frame, time, fit, rng):
-    """Phase-locked eclipse residuals plus gap-aware, lag-one correlated noise."""
+    """Two-scale planet-free light curve built on the observed one.
+
+    Keeps the observed residual structure slower than SLOW_WINDOW_DAYS (stellar
+    variability the binary model misses, so detrending and data edges behave
+    as in the real light curve) and the phase-locked eclipse-shape error, and
+    replaces only the faster residual with a phase-randomized surrogate of the
+    high-passed residual (``fast_noise``), which has the same noise spectrum
+    on every timescale.
+    Matching noise on transit timescales is what sets the false-alarm rate.
+    """
     flux = frame.flux.to_numpy()
     model = frame.binary_model.to_numpy()
     flat = frame.normalized_input.to_numpy()
     residual = flat - model
     ok = np.isfinite(residual)
     outside = ok & ~frame.eclipse_mask.to_numpy()
-    scatter = 1.4826 * np.median(abs(residual[outside] - np.median(residual[outside])))
-    cadence = np.median(np.diff(time))
-    pairs = outside[1:] & outside[:-1] & (np.diff(time) < 1.5 * cadence)
-    clipped = np.clip(residual, -4 * scatter, 4 * scatter)
-    rho = np.clip(np.corrcoef(clipped[:-1][pairs], clipped[1:][pairs])[0, 1], -0.95, 0.95)
-    if not np.isfinite(rho) or not scatter > 0:
-        raise ValueError("Insufficient out-of-eclipse noise for a null simulation")
-    phase = ((time - fit["epoch_bjd"]) / fit["period_days"]) % 1
-    bins = np.floor(phase * np.ceil(fit["period_days"] / cadence)).astype(int)
-    shape_error = np.zeros(len(time))
-    for b in np.unique(bins[ok & ~outside]):
-        inside = (bins == b) & ok & ~outside
-        shape_error[inside] = np.median(residual[inside])
-    noise = rng.normal(0, scatter, len(time))
-    gaps = np.r_[True, np.diff(time) >= 1.5 * cadence]
-    for i in range(1, len(time)):
-        if not gaps[i]:
-            noise[i] = rho * noise[i - 1] + np.sqrt(1 - rho**2) * noise[i]
+    slow = slow_component(time, residual, outside)
+    shape = eclipse_shape_error(time, residual - slow, fit, ok & ~outside)
+    noise = fast_noise(time, np.where(ok, residual - slow, 0.0), outside, rng)
     out = flux.copy()
-    out[ok] = (model[ok] + shape_error[ok] + noise[ok]) * flux[ok] / flat[ok]
+    out[ok] = (model[ok] + slow[ok] + shape[ok] + noise[ok]) * flux[ok] / flat[ok]
     return out
 
 
@@ -161,14 +243,9 @@ def run_trials(target, prior, frame, sources, config, search):
                     triggers=len(events),
                 )
             )
-    nulls = []
-    for _ in range(config.n_nulls):
-        trial = frame.copy()
-        trial["flux"] = null_flux(base, time, fit, rng)
-        trial["raw_flux"] = trial.flux
-        _, events = search(trial, sources, prior)
-        nulls.append(trim(events))
+    nulls = simulate_nulls(base, frame, fit, sources, prior, config, search, rng)
     return dict(
+        null_model=NULL_MODEL,
         binary_period_days=fit["period_days"],
         sham_events=trim(sham),
         trials=trials,
@@ -177,6 +254,59 @@ def run_trials(target, prior, frame, sources, config, search):
         baseline_days=float(np.ptp(time)),
         segments=sorted({s["segment"] for s in sources}),
     )
+
+
+def simulate_nulls(base, frame, fit, sources, prior, config, search, rng):
+    """Search ``config.n_nulls`` planet-free versions of the light curve."""
+    time = base.time.to_numpy()
+    nulls = []
+    for _ in range(config.n_nulls):
+        trial = frame.copy()
+        trial["flux"] = null_flux(base, time, fit, rng)
+        trial["raw_flux"] = trial.flux
+        _, events = search(trial, sources, prior)
+        nulls.append(trim(events))
+    return nulls
+
+
+def replace_nulls(target, record, search):
+    """Re-simulate only the nulls of a completed record with the current null model.
+
+    Injected trials do not use the null model, so they are kept. Nulls use
+    their own random stream so they do not depend on how many trials ran.
+    """
+    config = InjectionConfig(
+        **{
+            **record["config"],
+            **{k: Path(record["config"][k]) for k in ("catalog", "out_dir", "cache_dir")},
+            "depths_ppt": tuple(record["config"]["depths_ppt"]),
+            "durations_hours": tuple(record["config"]["durations_hours"]),
+        }
+    )
+    prior, frame, sources = load_frame(target, record["mission"], config)
+    base = frame.copy()
+    fit, _ = search(base, sources, prior)
+    rng = np.random.default_rng((target_seed(config.seed, target), NULL_STREAM))
+    nulls = simulate_nulls(base, frame, fit, sources, prior, config, search, rng)
+    return dict(record, null_events=nulls, null_model=NULL_MODEL)
+
+
+def rerun_nulls(out_dir: Path, target: str) -> dict:
+    """Never raises; updates one record in place, keeping the old one on failure."""
+    from quicklook.circumbinary import search
+
+    path = result_path(out_dir, target)
+    record = json.loads(path.read_text())
+    if record.get("status") != "ok" or record.get("null_model") == NULL_MODEL:
+        return dict(target=target, status="skipped")
+    start = clock.monotonic()
+    try:
+        updated = replace_nulls(target, record, search)
+    except Exception as exc:  # noqa: BLE001 - failures are counted per target
+        return dict(target=target, status="failed", error=str(exc)[:300])
+    updated["null_elapsed_s"] = round(clock.monotonic() - start, 1)
+    path.write_text(json.dumps(updated, indent=1, default=str))
+    return dict(target=target, status="ok")
 
 
 def result_path(out_dir: Path, target: str) -> Path:

@@ -132,6 +132,10 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     inj.add_argument("--seed", type=int, default=80081)
     inj.add_argument("--workers", type=int, default=50, help="Processes (capped at 50)")
 
+    renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
+    renull.add_argument("run_dir", type=Path)
+    renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
+
     freeze = actions.add_parser("freeze", help="Choose and freeze candidate criteria")
     freeze.add_argument("run_dir", type=Path)
     freeze.add_argument("--output", type=Path, default=Path("config/thresholds.yaml"))
@@ -152,6 +156,10 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
         commands.run_injections(
             args.catalog, args.out, args.cache, args.size, args.workers, args.seed
         )
+    elif args.action == "renull":
+        records = commands.rerun_nulls(args.run_dir, args.workers)
+        counts = {s: sum(r["status"] == s for r in records) for s in ("ok", "skipped", "failed")}
+        log.info("Re-simulated nulls: %s", counts)
     elif args.action == "freeze":
         frozen = thresholds.freeze(args.run_dir, args.output, args.max_null_events)
         log.info("Froze %s -> %s", frozen["criteria"], args.output)
