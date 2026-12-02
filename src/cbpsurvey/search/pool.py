@@ -12,17 +12,12 @@ import os
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+from .. import THREAD_ENV
+
 log = logging.getLogger(__name__)
 
 # Never use more than this many worker processes for Quicklook runs.
 MAX_WORKERS = 50
-THREAD_ENV = (
-    "OMP_NUM_THREADS",
-    "OPENBLAS_NUM_THREADS",
-    "MKL_NUM_THREADS",
-    "NUMEXPR_NUM_THREADS",
-    "VECLIB_MAXIMUM_THREADS",
-)
 # Shared machine: leave this fraction of cores for other users.
 RESERVED_CORE_FRACTION = 0.25
 # Peak resident memory of one Quicklook search (generous), and the share of
@@ -44,10 +39,11 @@ def available_memory_gb() -> float:
 
 
 def free_cores() -> float:
-    cores = (
-        len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
-    )
-    return cores * (1 - RESERVED_CORE_FRACTION) - os.getloadavg()[0]
+    """Idle cores machine-wide after the reserve, capped by this job's CPU set."""
+    machine = os.cpu_count() or 1
+    pinned = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else machine
+    idle = machine * (1 - RESERVED_CORE_FRACTION) - os.getloadavg()[0]
+    return float(min(pinned, idle))
 
 
 def safe_workers(requested: int) -> int:
