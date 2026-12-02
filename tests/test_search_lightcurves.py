@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 import pytest
 from astropy.table import Table
 
@@ -144,3 +145,15 @@ def test_prefetch_reports_each_target(tmp_path, monkeypatch):
     records = lightcurves.prefetch([("TIC 1", "TESS"), ("bad", "TESS")], tmp_path, threads=9)
     assert [r["status"] for r in records] == ["ok", "failed"]
     assert records[0]["files"] == 1
+
+
+def test_kepler_quarters_parsed_from_mission_string():
+    table = Table(
+        dict(
+            sequence_number=np.array([None, None], dtype=object),
+            mission=["Kepler Quarter 04", "Kepler Quarter 12"],
+        )
+    )
+    assert lightcurves._segments(table, "quarter").tolist() == [4, 12]
+    with pytest.raises(ValueError, match="No sector"):
+        lightcurves._segment_label(None, "Kepler")

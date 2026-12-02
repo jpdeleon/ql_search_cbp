@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -44,10 +45,24 @@ def safe_name(target: str) -> str:
     return target.replace(" ", "_")
 
 
+def _segment_label(sequence, mission) -> int:
+    """Sector or quarter number; Kepler rows leave sequence_number empty."""
+    if sequence is not None and not np.ma.is_masked(sequence) and str(sequence).strip():
+        return int(sequence)
+    match = re.search(r"(\d+)\s*$", str(mission))
+    if match is None:
+        raise ValueError(f"No sector/quarter in archive row: {mission!r}")
+    return int(match.group(1))
+
+
 def _segments(table, key: str) -> np.ndarray:
     if key in table.colnames:
         return np.asarray(table[key], dtype=int)
-    return np.asarray(table["sequence_number"], dtype=int)
+    missions = table["mission"] if "mission" in table.colnames else [None] * len(table)
+    return np.array(
+        [_segment_label(s, m) for s, m in zip(table["sequence_number"], missions, strict=True)],
+        dtype=int,
+    )
 
 
 def _search(target: str, product: Product):
