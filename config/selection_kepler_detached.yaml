@@ -1,0 +1,13 @@
+# Kepler sample for recovery benchmarks and injection tests (not the discovery sample).
+name: kepler_detached
+description: >-
+  Detached Kepler binaries from Kirk et al. (2016) used to benchmark recovery and
+  sensitivity on long-baseline photometry.
+mission: Kepler
+morphology_max: 0.5
+period_min_days: 1.0
+period_max_days: 50.0
+mag_max: 16.0
+max_catalog_signals: 1
+exclude_flags:
+  - flag_contact_candidate

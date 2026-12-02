@@ -16,6 +16,14 @@ Quicklook supplies the `ql run --circumbinary-search` command. Its design includ
 4. **Measure sensitivity before ranking discoveries.** Freeze thresholds on a validation sample. Withhold planet timings when running Kepler-34, Kepler-35 and a TESS positive control such as TOI-1338. Compare the frozen event list with the literature and report recoveries, misses and extra events. Inject simulated planet transits into the light curves *before* eclipse removal, varying depth, duration and binary phase, including ingress/egress. Estimate false alarms on control light curves with the same cadence, gaps and binary residuals.
 5. **Vet and check novelty.** Inspect each surviving event in original and residual photometry, alternate extractions where available, and target-pixel or centroid diagnostics. Check for eclipse-subtraction artifacts, instrumental events, background EBs and eclipsing triples. Cross-match host aliases **and event epochs** against confirmed systems, public candidate lists and previous CBP surveys, including the papers below. Record the date and source of each check. Rank by evidence across events, robustness to detrending, and confidence that the signal comes from the target.
 
+## Implementation status
+
+| Step | Command | Documentation |
+| --- | --- | --- |
+| 1. EB target table | `uv run cbps catalog fetch / build / select` | [docs/catalog.md](docs/catalog.md) |
+
+Install with `uv sync`. Run tests with `uv run pytest`.
+
 ## Optional K2 coverage
 
 For catalog targets with a secure EPIC cross-match, query MAST for K2 EVEREST v2 light curves. Record EPIC, campaign, cadence, archive product and version. Convert BKJD to BJD (TDB), preserve K2 and EVEREST quality bits, and process each campaign separately. Search the corrected flux and compare candidate windows with the original aperture flux and spacecraft roll artifacts. Record missing campaigns as gaps in coverage. [MAST EVEREST archive](https://stdatu.stsci.edu/hlsp/everest) · [EVEREST FITS columns and quality bits](https://luger.dev/everest/fitsfiles.html)
@@ -27,7 +35,7 @@ Wakai registers these VizieR sources in `wakai/catalog_keys.py::VIZIER_KEYS_BINA
 | Wakai keys and VizieR IDs | Survey use |
 | --- | --- |
 | `Prsa2022` — `J/ApJS/258/16` | Base TESS target list, ephemerides and eclipse morphology. [MAST](https://stdatu.stsci.edu/hlsp/tess-ebs) |
-| `IJspeert2024` — `J/A+A/691/A242` | O–F-selected TESS sample with fitted periods, eccentricities and scaled separations. Use these to initialize the eccentric binary model. [IJspeert et al.](https://doi.org/10.1051/0004-6361/202450507) |
+| `IJspeert2024` — `J/A+A/691/A242` | O–F-selected TESS sample. The VizieR release lists per-year SPOC/QLP periods and epochs only, without eccentricities or scaled separations. Used as an independent period-alias check. [IJspeert et al.](https://doi.org/10.1051/0004-6361/202450507) |
 | `Justesen2021` — `J/ApJ/912/123` | Table 2 gives orbital parameters for 748 southern TESS binaries. Cross-match by TIC and retain the catalog’s eccentricity-component conventions. [Catalog description](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJ/912/123?format=html) |
 | `Shi2022` — `J/ApJS/259/50` | Add 1,626 EA-type TESS binaries, checking for overlap and suitability for a detached-star fit. [VizieR](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/259/50) |
 | `Southworth2015` — `V/152` and `Graczyk2019` — `J/ApJ/872/85` | Cross-match well-characterized detached binaries for component masses and radii where available. These constrain the mass ratio and absolute scale. [DEBCat](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/152) · [Graczyk sample](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/872/85) |
