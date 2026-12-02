@@ -295,3 +295,24 @@ def test_run_known_and_injections_dispatch(tmp_path, monkeypatch):
     fn, jobs, workers = calls[-1]
     assert fn is inject.run_target and len(jobs) == 1 and workers == 50
     assert json.loads((tmp_path / "inj" / "sample.json").read_text())["seed"] == 7
+
+
+def test_repeated_phase_matches_survey_funnel():
+    from cbpsurvey.sensitivity import thresholds
+
+    period = 10.0
+    events = [
+        dict(t0=2459000.0, binary_phase=0.30, duration=0.2),
+        dict(t0=2459010.0, binary_phase=0.30, duration=0.2),  # same phase, next cycle
+        dict(t0=2459025.0, binary_phase=0.80, duration=0.2),
+    ]
+    assert thresholds.repeated_phase_flags(events, period) == [True, True, False]
+    lone = [dict(t0=2459040.0, binary_phase=0.55, duration=0.2)]
+    control = [dict(t0=2459000.5, binary_phase=0.55, duration=0.2)]
+    assert thresholds.repeated_phase_flags(lone, period, control) == [True]
+    assert thresholds.repeated_phase_flags(lone, float("nan"), control) == [False]
+    assert thresholds.repeated_phase_flags([], period) == []
+    criteria = thresholds.Criteria(7, 10, False)
+    event = dict(snr=20, delta_bic_systematics=50, repeated_phase=True)
+    assert not criteria.passes(event)
+    assert thresholds.Criteria(7, 10, False, exclude_repeated_phase=False).passes(event)

@@ -29,6 +29,7 @@ class Criteria:
     require_masked: bool
     exclude_eclipse_overlap: bool = True
     exclude_recurrent_contact: bool = True
+    exclude_repeated_phase: bool = True
 
     def passes(self, event: dict) -> bool:
         if (event.get("snr") or 0) < self.snr_min:
@@ -39,8 +40,40 @@ class Criteria:
             return False
         if self.exclude_recurrent_contact and event.get("recurrent_contact"):
             return False
+        if self.exclude_repeated_phase and event.get("repeated_phase"):
+            return False
         masked = event.get("masked_detection") is not None or event.get("primary_pass") == "masked"
         return masked or not self.require_masked
+
+
+def repeated_phase_flags(
+    events: list[dict], period: float, reference: list[dict] = ()
+) -> list[bool]:
+    """Survey repeated-phase flag for ``events``, compared with each other and ``reference``.
+
+    The same test as the survey funnel (``aggregate.flag_repeated_phase``), so
+    null and injected events face the identical rejection chain.
+    """
+    from ..search.aggregate import flag_repeated_phase
+
+    if not events or not np.isfinite(period):
+        return [False] * len(events)
+    pool = [*events, *reference]
+    frame = pd.DataFrame(
+        dict(
+            target="x",
+            t0=[e["t0"] for e in pool],
+            binary_phase=[e["binary_phase"] for e in pool],
+            duration=[e["duration"] for e in pool],
+            binary_period_days=period,
+        )
+    )
+    return flag_repeated_phase(frame).iloc[: len(events)].tolist()
+
+
+def _tag(events: list[dict], period: float, reference: list[dict] = ()) -> list[dict]:
+    flags = repeated_phase_flags(events, period, reference)
+    return [dict(e, repeated_phase=bool(f)) for e, f in zip(events, flags, strict=True)]
 
 
 def load_results(directory: Path) -> tuple[pd.DataFrame, list[dict], dict]:
@@ -53,10 +86,15 @@ def load_results(directory: Path) -> tuple[pd.DataFrame, list[dict], dict]:
             failed.append(record["target"])
             continue
         days = record.get("baseline_days", np.nan)
+        period = record.get("binary_period_days", np.nan)
+        control = record.get("sham_events", [])
         for trial in record["trials"]:
-            trials.append(dict(target=record["target"], **trial))
+            matched = _tag(trial["matched"], period, control)
+            trials.append(dict(target=record["target"], **dict(trial, matched=matched)))
         for events in record["null_events"]:
-            nulls.append(dict(target=record["target"], events=events, baseline_days=days))
+            nulls.append(
+                dict(target=record["target"], events=_tag(events, period), baseline_days=days)
+            )
     if not files:
         raise ValueError(f"No injection results in {directory}")
     digest = hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
@@ -118,6 +156,7 @@ def freeze(directory: Path, output: Path, max_null_events: int = 0) -> dict:
     if trials.empty:
         raise ValueError("No completed injection trials")
     table = grid(trials, nulls)
+    (Path(directory) / "criteria_grid.json").write_text(json.dumps(table, indent=1))
     best = choose(table, max_null_events)
     curves = len(nulls)
     frozen = dict(
@@ -141,7 +180,6 @@ def freeze(directory: Path, output: Path, max_null_events: int = 0) -> dict:
         ),
     )
     Path(output).write_text(yaml.safe_dump(frozen, sort_keys=False))
-    (Path(directory) / "criteria_grid.json").write_text(json.dumps(table, indent=1))
     return frozen
 
 
