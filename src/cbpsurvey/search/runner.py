@@ -8,12 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
-import multiprocessing
-import os
 import re
 import time
 import traceback
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -21,18 +18,11 @@ import pandas as pd
 
 from ..catalog.release import code_revision
 from .lightcurves import fetch_lightcurves, safe_name
+from .pool import MAX_WORKERS, clamp_workers, run_parallel
 
 log = logging.getLogger(__name__)
 
-# Never use more than this many worker processes for Quicklook runs.
-MAX_WORKERS = 50
-THREAD_ENV = (
-    "OMP_NUM_THREADS",
-    "OPENBLAS_NUM_THREADS",
-    "MKL_NUM_THREADS",
-    "NUMEXPR_NUM_THREADS",
-    "VECLIB_MAXIMUM_THREADS",
-)
+__all__ = ["MAX_WORKERS", "RunConfig", "run_batch", "run_one"]
 
 
 @dataclass(frozen=True)
@@ -44,14 +34,6 @@ class RunConfig:
     fluxtype: str = "pdcsap"
     segments: tuple[int, ...] | None = None
     overwrite: bool = False
-
-
-def clamp_workers(requested: int) -> int:
-    if requested < 1:
-        raise ValueError("workers must be at least 1")
-    if requested > MAX_WORKERS:
-        log.warning("Capping workers at %d (requested %d)", MAX_WORKERS, requested)
-    return min(requested, MAX_WORKERS)
 
 
 def status_path(out_dir: Path, target: str) -> Path:
@@ -129,22 +111,24 @@ def run_one(target: str, mission: str, config: RunConfig) -> dict:
     return record
 
 
-def pending_targets(config: RunConfig, targets: list[str] | None = None) -> pd.DataFrame:
+def _needs_run(config: RunConfig, target: str, retry_failed: bool) -> bool:
+    path = status_path(config.out_dir, target)
+    if config.overwrite or not path.exists():
+        return True
+    return retry_failed and json.loads(path.read_text()).get("status") != "ok"
+
+
+def pending_targets(
+    config: RunConfig, targets: list[str] | None = None, retry_failed: bool = False
+) -> pd.DataFrame:
     rows = pd.read_csv(config.catalog, dtype={"target": str}, usecols=["target", "mission"])
     if targets:
         missing = set(targets) - set(rows.target)
         if missing:
             raise ValueError(f"Targets not in {config.catalog}: {sorted(missing)}")
         rows = rows[rows.target.isin(targets)]
-    if not config.overwrite:
-        done = [status_path(config.out_dir, t).exists() for t in rows.target]
-        rows = rows[[not d for d in done]]
-    return rows.reset_index(drop=True)
-
-
-def _limit_threads() -> None:
-    for name in THREAD_ENV:
-        os.environ[name] = "1"
+    keep = [_needs_run(config, t, retry_failed) for t in rows.target]
+    return rows[keep].reset_index(drop=True)
 
 
 def run_batch(
@@ -152,10 +136,11 @@ def run_batch(
     workers: int = 1,
     limit: int | None = None,
     targets: list[str] | None = None,
+    retry_failed: bool = False,
 ) -> list[dict]:
     """Search pending targets in parallel (at most ``MAX_WORKERS`` processes)."""
     workers = clamp_workers(workers)
-    todo = pending_targets(config, targets)
+    todo = pending_targets(config, targets, retry_failed)
     if limit is not None:
         todo = todo.head(limit)
     Path(config.out_dir).mkdir(parents=True, exist_ok=True)
@@ -172,27 +157,5 @@ def run_batch(
         )
     )
     log.info("%d targets to search with %d workers", len(todo), workers)
-    if workers == 1:
-        return [run_one(t, m, config) for t, m in zip(todo.target, todo.mission, strict=True)]
-    # Spawned workers read the single-thread BLAS settings at import time, so the
-    # pool uses at most `workers` cores.
-    _limit_threads()
-    context = multiprocessing.get_context("spawn")
-    records = []
-    with ProcessPoolExecutor(workers, mp_context=context, initializer=_limit_threads) as pool:
-        futures = {
-            pool.submit(run_one, t, m, config): t
-            for t, m in zip(todo.target, todo.mission, strict=True)
-        }
-        for i, future in enumerate(as_completed(futures), 1):
-            record = future.result()
-            records.append(record)
-            log.info(
-                "[%d/%d] %s %s %s",
-                i,
-                len(futures),
-                record["target"],
-                record["status"],
-                record.get("n_events", record.get("error_type", "")),
-            )
-    return records
+    jobs = [(t, m, config) for t, m in zip(todo.target, todo.mission, strict=True)]
+    return run_parallel(run_one, jobs, workers)

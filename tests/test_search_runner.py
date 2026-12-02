@@ -94,3 +94,30 @@ def test_cli_search_run(tmp_path, catalog, monkeypatch):
 
 def test_quicklook_version_is_reported():
     assert isinstance(runner.quicklook_version(), str)
+
+
+def test_retry_failed_reruns_only_failures(tmp_path, catalog, monkeypatch):
+    def first(target, mission, cfg):
+        if target == "TIC 2":
+            raise RuntimeError("429 Too Many Requests")
+        return dict(n_events=0)
+
+    monkeypatch.setattr(runner, "search_target", first)
+    cfg = config(tmp_path, catalog)
+    runner.run_batch(cfg, workers=1)
+    monkeypatch.setattr(runner, "search_target", lambda t, m, c: dict(n_events=1))
+    assert runner.run_batch(cfg, workers=1) == []
+    redo = runner.run_batch(cfg, workers=1, retry_failed=True)
+    assert [r["target"] for r in redo] == ["TIC 2"] and redo[0]["status"] == "ok"
+
+
+def test_cli_search_fetch(tmp_path, catalog, monkeypatch):
+    from cbpsurvey.search import lightcurves
+
+    monkeypatch.setattr(
+        lightcurves,
+        "prefetch",
+        lambda jobs, cache, threads: [dict(target=t, status="ok") for t, _ in jobs],
+    )
+    assert cli.main(["search", "fetch", str(catalog), "--cache", str(tmp_path / "c")]) == 0
+    assert (tmp_path / "c" / "fetch_selected.json").exists()

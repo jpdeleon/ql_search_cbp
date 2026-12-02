@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +15,11 @@ log = logging.getLogger(__name__)
 
 # Archive matches farther than this are neighbors, not the target (arcsec).
 MAX_MATCH_DISTANCE = 1.0
+MANIFEST = "manifest.json"
+# MAST throttles bursts (HTTP 429): back off exponentially and keep fetch threads few.
+RETRY_ATTEMPTS = 6
+RETRY_DELAY_SECONDS = 10.0
+PREFETCH_THREADS = 4
 
 
 @dataclass(frozen=True)
@@ -65,6 +72,50 @@ def _download(rows: Iterable, directory: Path) -> list[Path]:
     return paths
 
 
+def is_transient(exc: BaseException) -> bool:
+    """Archive throttling, server errors and dropped connections are worth retrying."""
+    text = str(exc)
+    return any(code in text for code in ("429", "500", "502", "503", "504")) or isinstance(
+        exc, (ConnectionError, TimeoutError)
+    )
+
+
+def with_retries(fn, *args, attempts: int = RETRY_ATTEMPTS, delay: float = RETRY_DELAY_SECONDS):
+    for attempt in range(attempts):
+        try:
+            return fn(*args)
+        except Exception as exc:
+            if attempt == attempts - 1 or not is_transient(exc):
+                raise
+            wait = delay * 2**attempt
+            log.warning("Transient archive error (%s); retrying in %.0f s", exc, wait)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def manifest_path(cache_dir: Path, target: str) -> Path:
+    return Path(cache_dir) / safe_name(target) / MANIFEST
+
+
+def cached_lightcurves(
+    target: str, mission: str, cache_dir: Path, segments: Sequence[int] | None
+) -> tuple[Product, list[Path]] | None:
+    """Files from a complete earlier fetch, without touching the archive."""
+    path = manifest_path(cache_dir, target)
+    if not path.exists():
+        return None
+    manifest = json.loads(path.read_text())
+    product = next((p for p in PRODUCTS[mission] if p.author == manifest["product"]), None)
+    files = [
+        (path.parent / f["name"], f["segment"])
+        for f in manifest["files"]
+        if segments is None or f["segment"] in segments
+    ]
+    if product is None or not files or not all(p.exists() for p, _ in files):
+        return None
+    return product, [p for p, _ in files]
+
+
 def fetch_lightcurves(
     target: str,
     mission: str,
@@ -76,14 +127,18 @@ def fetch_lightcurves(
     """Return the first product family with data, downloading into a per-target cache.
 
     One family is used per target so cadences never overlap. ``segments``
-    restricts sectors or quarters (e.g. Kepler Q4-Q8 for a benchmark).
+    restricts sectors or quarters (e.g. Kepler Q4-Q8 for a benchmark). A
+    complete earlier fetch is reused from its manifest with no archive query.
     """
     if mission not in PRODUCTS:
         raise ValueError(f"Unsupported mission {mission}")
+    cached = cached_lightcurves(target, mission, cache_dir, segments)
+    if cached is not None:
+        return cached
     directory = Path(cache_dir) / safe_name(target)
     tried = []
     for product in PRODUCTS[mission]:
-        result = search(target, product)
+        result = with_retries(search, target, product)
         if not len(result):
             tried.append(product.author)
             continue
@@ -101,5 +156,38 @@ def fetch_lightcurves(
             tried.append(f"{product.author} (no requested segments)")
             continue
         directory.mkdir(parents=True, exist_ok=True)
-        return product, download(rows, directory)
+        paths = with_retries(download, rows, directory)
+        if segments is None:
+            labels = segment[keep][first]
+            manifest = dict(
+                product=product.author,
+                files=[
+                    dict(name=p.name, segment=int(s)) for p, s in zip(paths, labels, strict=True)
+                ],
+            )
+            (directory / MANIFEST).write_text(json.dumps(manifest, indent=1))
+        return product, paths
     raise ValueError(f"{target}: no light curves from " + ", ".join(tried))
+
+
+def prefetch(
+    targets: Sequence[tuple[str, str]], cache_dir: Path, threads: int = PREFETCH_THREADS
+) -> list[dict]:
+    """Download light curves for many targets with a few polite archive threads."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(job: tuple[str, str]) -> dict:
+        target, mission = job
+        try:
+            product, paths = fetch_lightcurves(target, mission, cache_dir)
+        except Exception as exc:  # noqa: BLE001 - reported per target
+            return dict(target=target, status="failed", error=str(exc)[:300])
+        return dict(target=target, status="ok", product=product.author, files=len(paths))
+
+    with ThreadPoolExecutor(max(1, min(threads, PREFETCH_THREADS))) as pool:
+        records = []
+        for i, record in enumerate(pool.map(one, targets), 1):
+            records.append(record)
+            if i % 50 == 0 or i == len(targets):
+                log.info("Fetched %d/%d", i, len(targets))
+    return records

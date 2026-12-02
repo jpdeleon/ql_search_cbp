@@ -9,6 +9,9 @@ out=${2:?run directory}
 workers=${3:-50}
 
 mkdir -p "$out"
-uv run --extra search cbps search run "$catalog" --out "$out" --workers "$workers" \
+# Download first with a few archive threads: 50 concurrent MAST queries get HTTP 429.
+uv run --extra search cbps search fetch "$catalog" --threads 4 \
+    2>&1 | grep -v -E "^Downloading URL|UserWarning|warnings.warn" | tee -a "$out/run.log"
+uv run --extra search cbps search run "$catalog" --out "$out" --workers "$workers" --retry-failed \
     2>&1 | grep -v -E "^Downloading URL|UserWarning|warnings.warn" | tee -a "$out/run.log"
 uv run --extra search cbps search aggregate "$out" | tee -a "$out/run.log"
