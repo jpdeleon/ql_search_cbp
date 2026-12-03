@@ -1,7 +1,7 @@
 """Process pool for Quicklook work on a shared server.
 
 Follows the shared-server rule in AGENTS.md: workers are single-threaded,
-run at niceness 18, are hard-capped at 30, and are further limited to the
+run at niceness 18, are hard-capped at 50, and are further limited to the
 job's CPU affinity (``scripts/limits.sh`` pins jobs to N CPUs) and the cores
 and memory that are actually free.
 """
@@ -18,8 +18,8 @@ from .. import THREAD_ENV
 
 log = logging.getLogger(__name__)
 
-# Never use more than this many worker processes (AGENTS.md: at most 30 cores).
-MAX_WORKERS = 30
+# Never use more than this many worker processes (AGENTS.md: at most 50 cores).
+MAX_WORKERS = 50
 # Shared machine: leave this fraction of cores for other users.
 RESERVED_CORE_FRACTION = 0.25
 # Peak resident memory of one Quicklook search (generous), and the share of
@@ -50,7 +50,7 @@ def free_cores() -> float:
 
 
 def safe_workers(requested: int) -> int:
-    """Workers allowed now: the 30 cap, the CPU set, free cores and available memory."""
+    """Workers allowed now: the 50 cap, the CPU set, free cores and available memory."""
     workers = clamp_workers(requested)
     by_cores = int(free_cores())
     by_memory = int(available_memory_gb() * MEMORY_FRACTION / WORKER_MEMORY_GB)

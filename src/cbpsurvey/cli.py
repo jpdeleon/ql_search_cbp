@@ -56,7 +56,7 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument("catalog", type=Path, help="selected_<name>.csv from `cbps catalog select`")
     run.add_argument("--out", type=Path, required=True, help="Run directory, e.g. runs/tess_v1")
     run.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
-    run.add_argument("--workers", type=int, default=1, help="Processes (capped at 30)")
+    run.add_argument("--workers", type=int, default=1, help="Processes (capped at 50)")
     run.add_argument("--limit", type=int, help="Search at most this many pending targets")
     run.add_argument("--target", action="append", help="Search only these targets")
     run.add_argument("--segments", type=int, nargs="+", help="Restrict sectors or quarters")
@@ -137,12 +137,12 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     inj.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
     inj.add_argument("--size", type=int, default=50)
     inj.add_argument("--seed", type=int, default=80081)
-    inj.add_argument("--workers", type=int, default=24, help="Processes (capped at 30)")
+    inj.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
     inj.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
 
     renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
     renull.add_argument("run_dir", type=Path)
-    renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 30)")
+    renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
 
     freeze = actions.add_parser("freeze", help="Choose and freeze candidate criteria")
     freeze.add_argument("run_dir", type=Path)

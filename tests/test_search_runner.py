@@ -25,9 +25,9 @@ def config(tmp_path, catalog, **kwargs):
     return runner.RunConfig(catalog=catalog, out_dir=tmp_path / "run", cache_dir=tmp_path, **kwargs)
 
 
-def test_clamp_workers_caps_at_thirty():
+def test_clamp_workers_caps_at_fifty():
     assert runner.clamp_workers(8) == 8
-    assert runner.clamp_workers(100) == runner.MAX_WORKERS == 30
+    assert runner.clamp_workers(100) == runner.MAX_WORKERS == 50
     with pytest.raises(ValueError):
         runner.clamp_workers(0)
 
@@ -135,7 +135,7 @@ def test_safe_workers_respects_load_and_memory(monkeypatch):
     assert pool.safe_workers(46) == 1
     monkeypatch.setattr(pool, "free_cores", lambda: 99.0)
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 1e6)
-    assert pool.safe_workers(80) == 30
+    assert pool.safe_workers(80) == 50
 
 
 def test_resource_probes_return_numbers():

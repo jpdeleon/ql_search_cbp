@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Step 4 validation: prefetch the seeded injection sample, then run injections and nulls.
 # Usage: scripts/run_injections.sh <selected.csv> <run_dir> [size] [workers] [seed]
-# Quicklook processes are capped at 30 (AGENTS.md); keep workers + any other
-# concurrent Quicklook jobs at or below 30 cores.
+# Quicklook processes are capped at 50 (AGENTS.md); keep workers + any other
+# concurrent Quicklook jobs at or below 50 cores.
 set -euo pipefail
 source "$(dirname "$0")/limits.sh"
 

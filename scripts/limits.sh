@@ -1,7 +1,7 @@
 # Shared-server limits (AGENTS.md), sourced by the run scripts.
 # - one library thread per process (the login environment sets OMP_NUM_THREADS=100)
 # - niceness exactly 18, idle I/O priority
-# - `capped N cmd...` pins a job to the N least-busy logical CPUs (at most 30):
+# - `capped N cmd...` pins a job to the N least-busy logical CPUs (at most 50):
 #   a hard cap on all its processes and threads. Memory is hard-capped at
 #   MEMORY_PER_CPU_GB x N (default 2 GB per CPU) with systemd-run when available.
 #   A systemd CPUQuota is not used: this server does not delegate the cgroup cpu
@@ -11,7 +11,7 @@ for var in OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS NUMEXPR_NUM_THRE
     NUMEXPR_MAX_THREADS VECLIB_MAXIMUM_THREADS NUMBA_NUM_THREADS; do
     export "$var"=1
 done
-MAX_CORES=30
+MAX_CORES=50
 NICENESS=18
 
 _nice_increment() {
