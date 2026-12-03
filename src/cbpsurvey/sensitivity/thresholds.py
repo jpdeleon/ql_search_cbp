@@ -30,6 +30,8 @@ class Criteria:
     exclude_eclipse_overlap: bool = True
     exclude_recurrent_contact: bool = True
     exclude_repeated_phase: bool = True
+    # Reject a box that runs into a data gap: one side has no baseline.
+    exclude_gap_overlap: bool = True
 
     def passes(self, event: dict) -> bool:
         if (event.get("snr") or 0) < self.snr_min:
@@ -42,8 +44,27 @@ class Criteria:
             return False
         if self.exclude_repeated_phase and event.get("repeated_phase"):
             return False
+        if self.exclude_gap_overlap and overlaps_gap(event):
+            return False
         masked = event.get("masked_detection") is not None or event.get("primary_pass") == "masked"
         return masked or not self.require_masked
+
+
+def overlaps_gap(event: dict) -> bool:
+    """The event's box reaches a data gap or edge (``dist_to_gap`` < half the duration)."""
+    gap, duration = event.get("dist_to_gap"), event.get("duration")
+    return gap is not None and duration is not None and gap < duration / 2
+
+
+def require_gap_distances(trials: pd.DataFrame, nulls: list[dict]) -> None:
+    """Fail closed: the gap-overlap veto cannot be validated on events without it."""
+    events = [e for m in trials.get("matched", []) for e in m]
+    events += [e for curve in nulls for e in curve["events"]]
+    if any("dist_to_gap" not in e for e in events):
+        raise ValueError(
+            "Injection results predate the gap-overlap veto (events lack dist_to_gap); "
+            "rerun the injections"
+        )
 
 
 def repeated_phase_flags(
@@ -163,6 +184,7 @@ def freeze(directory: Path, output: Path, max_null_events: int = 0) -> dict:
     trials, nulls, meta = load_results(directory)
     if trials.empty:
         raise ValueError("No completed injection trials")
+    require_gap_distances(trials, nulls)
     table = grid(trials, nulls)
     (Path(directory) / "criteria_grid.json").write_text(json.dumps(table, indent=1))
     best = choose(table, max_null_events)

@@ -68,6 +68,8 @@ def funnel(events: pd.DataFrame, criteria: Criteria) -> tuple[pd.DataFrame, list
             events.delta_bic_systematics < criteria.delta_bic_min,
         ),
     ]
+    if criteria.exclude_gap_overlap:
+        steps.append(("box runs into a data gap", events.dist_to_gap < events.duration / 2))
     if criteria.require_masked:
         steps.append(
             ("absent from eclipse-masked reduction", ~events.masked_confirmed.astype(bool))

@@ -37,6 +37,7 @@ EVENT_KEYS = (
     "binary_phase",
     "eclipse_overlap",
     "recurrent_contact",
+    "dist_to_gap",
 )
 # Two-scale nulls keep observed residual structure slower than this (days) and
 # simulate only faster noise; chunks split at gaps like Quicklook's detrending.
