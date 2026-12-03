@@ -24,6 +24,7 @@ import pandas as pd
 
 from ..search.edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from ..search.lightcurves import fetch_lightcurves, safe_name
+from ..search.rednoise import RED_SCALE_RULE
 
 EVENT_KEYS = (
     "t0",
@@ -65,6 +66,7 @@ class InjectionConfig:
     fluxtype: str = "pdcsap"
     max_segments: int | None = 4
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS
+    red_scale_rule: str = RED_SCALE_RULE
 
 
 def eligible_centers(time, eclipse, duration, exposure, at_edge):
@@ -292,6 +294,7 @@ def replace_nulls(target, record, search=None):
             "durations_hours": tuple(record["config"]["durations_hours"]),
             # Records written before the edge cutoff existed searched all data.
             "edge_cutoff_days": record["config"].get("edge_cutoff_days", 0.0),
+            "red_scale_rule": record["config"].get("red_scale_rule", "fail-open"),
         }
     )
     search = search or search_with_cutoff(config.edge_cutoff_days)

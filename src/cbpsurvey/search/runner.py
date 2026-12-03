@@ -20,6 +20,7 @@ from ..catalog.release import code_revision
 from .edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from .lightcurves import fetch_lightcurves, safe_name
 from .pool import MAX_WORKERS, clamp_workers, run_parallel
+from .rednoise import RED_SCALE_RULE
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class RunConfig:
     segments: tuple[int, ...] | None = None
     overwrite: bool = False
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS
+    red_scale_rule: str = RED_SCALE_RULE
 
 
 def status_path(out_dir: Path, target: str) -> Path:

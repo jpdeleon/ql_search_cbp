@@ -19,6 +19,8 @@ from contextlib import contextmanager
 
 import numpy as np
 
+from .rednoise import fail_closed
+
 # Data within this many days of a segment edge are not searched.
 EDGE_CUTOFF_DAYS = 0.5
 
@@ -72,11 +74,11 @@ def edge_cutoff(cutoff: float = EDGE_CUTOFF_DAYS) -> Iterator[None]:
 
 
 def search_with_cutoff(cutoff: float) -> Callable:
-    """Quicklook ``search`` with the edge cutoff applied on every call."""
+    """Quicklook ``search`` with the edge cutoff and fail-closed red noise on every call."""
     import quicklook.circumbinary as circumbinary
 
     def search(frame, sources, prior):
-        with edge_cutoff(cutoff):
+        with edge_cutoff(cutoff), fail_closed():
             return circumbinary.search(frame, sources, prior)
 
     return search
