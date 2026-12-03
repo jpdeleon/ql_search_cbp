@@ -25,9 +25,9 @@ def config(tmp_path, catalog, **kwargs):
     return runner.RunConfig(catalog=catalog, out_dir=tmp_path / "run", cache_dir=tmp_path, **kwargs)
 
 
-def test_clamp_workers_caps_at_fifty():
+def test_clamp_workers_caps_at_thirty():
     assert runner.clamp_workers(8) == 8
-    assert runner.clamp_workers(100) == runner.MAX_WORKERS == 50
+    assert runner.clamp_workers(100) == runner.MAX_WORKERS == 30
     with pytest.raises(ValueError):
         runner.clamp_workers(0)
 
@@ -126,16 +126,16 @@ def test_cli_search_fetch(tmp_path, catalog, monkeypatch):
 def test_safe_workers_respects_load_and_memory(monkeypatch):
     from cbpsurvey.search import pool
 
-    monkeypatch.setattr(pool, "free_cores", lambda: 30.7)
+    monkeypatch.setattr(pool, "free_cores", lambda: 20.7)
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 1000.0)
-    assert pool.safe_workers(46) == 30
+    assert pool.safe_workers(46) == 20
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 40.0)
     assert pool.safe_workers(46) == 10
     monkeypatch.setattr(pool, "free_cores", lambda: -5.0)
     assert pool.safe_workers(46) == 1
     monkeypatch.setattr(pool, "free_cores", lambda: 99.0)
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 1e6)
-    assert pool.safe_workers(80) == 50
+    assert pool.safe_workers(80) == 30
 
 
 def test_resource_probes_return_numbers():
@@ -143,3 +143,27 @@ def test_resource_probes_return_numbers():
 
     assert pool.available_memory_gb() > 0
     assert isinstance(pool.free_cores(), float)
+
+
+def test_free_cores_is_capped_by_the_cpu_set(monkeypatch):
+    from cbpsurvey.search import pool
+
+    monkeypatch.setattr(pool.os, "sched_getaffinity", lambda pid: {0, 1, 2, 3})
+    monkeypatch.setattr(pool.os, "getloadavg", lambda: (0.0, 0.0, 0.0))
+    assert pool.free_cores() == 4.0
+
+
+def test_init_worker_sets_niceness_to_exactly_18(monkeypatch):
+    from cbpsurvey.search import pool
+
+    current = {"nice": 5}
+
+    def fake_nice(increment):
+        current["nice"] += increment
+        return current["nice"]
+
+    monkeypatch.setattr(pool.os, "nice", fake_nice)
+    pool.init_worker()
+    assert current["nice"] == pool.NICENESS == 18
+    pool.init_worker()  # already at 18: unchanged
+    assert current["nice"] == 18

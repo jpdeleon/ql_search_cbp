@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Step 4 validation: prefetch the seeded injection sample, then run injections and nulls.
 # Usage: scripts/run_injections.sh <selected.csv> <run_dir> [size] [workers] [seed]
-# Quicklook processes are capped at 50 by the runner; keep workers + any other
-# concurrent Quicklook jobs at or below 50 cores.
+# Quicklook processes are capped at 30 (AGENTS.md); keep workers + any other
+# concurrent Quicklook jobs at or below 30 cores.
 set -euo pipefail
 source "$(dirname "$0")/limits.sh"
 
@@ -27,7 +27,7 @@ EOF
 # Download with few archive threads so the workers never query MAST in a burst.
 polite uv run --extra search cbps search fetch "$sample" --threads 2 \
     2>&1 | grep -v -E "^Downloading URL|UserWarning|warnings.warn" | tee -a "$out/run.log"
-pinned "$workers" uv run --extra search cbps sensitivity inject "$catalog" --out "$out" --size "$size" \
+capped "$workers" uv run --extra search cbps sensitivity inject "$catalog" --out "$out" --size "$size" \
     --workers "$workers" --seed "$seed" \
     2>&1 | grep -v -E "^Downloading URL|UserWarning|warnings.warn" | tee -a "$out/run.log"
 uv run cbps sensitivity freeze "$out" --output config/thresholds.yaml | tee -a "$out/run.log"

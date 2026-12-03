@@ -1,7 +1,9 @@
 """Process pool for Quicklook work on a shared server.
 
-Workers are single-threaded, run at low priority, are hard-capped at 50,
-and are further limited to the cores and memory that are actually free.
+Follows the shared-server rule in AGENTS.md: workers are single-threaded,
+run at niceness 18, are hard-capped at 30, and are further limited to the
+job's CPU affinity (``scripts/limits.sh`` pins jobs to N CPUs) and the cores
+and memory that are actually free.
 """
 
 from __future__ import annotations
@@ -16,15 +18,16 @@ from .. import THREAD_ENV
 
 log = logging.getLogger(__name__)
 
-# Never use more than this many worker processes for Quicklook runs.
-MAX_WORKERS = 50
+# Never use more than this many worker processes (AGENTS.md: at most 30 cores).
+MAX_WORKERS = 30
 # Shared machine: leave this fraction of cores for other users.
 RESERVED_CORE_FRACTION = 0.25
 # Peak resident memory of one Quicklook search (generous), and the share of
 # currently available memory the pool may use.
 WORKER_MEMORY_GB = 2.0
 MEMORY_FRACTION = 0.5
-WORKER_NICE = 10
+# Workers run at exactly this niceness (AGENTS.md).
+NICENESS = 18
 
 
 def available_memory_gb() -> float:
@@ -47,7 +50,7 @@ def free_cores() -> float:
 
 
 def safe_workers(requested: int) -> int:
-    """Workers allowed now: the 50 cap, free cores and available memory."""
+    """Workers allowed now: the 30 cap, the CPU set, free cores and available memory."""
     workers = clamp_workers(requested)
     by_cores = int(free_cores())
     by_memory = int(available_memory_gb() * MEMORY_FRACTION / WORKER_MEMORY_GB)
@@ -77,12 +80,19 @@ def limit_threads() -> None:
 
 
 def init_worker() -> None:
-    """Single BLAS thread and low CPU priority for every spawned worker."""
+    """Single library thread and niceness 18 for every spawned worker."""
     limit_threads()
     try:
-        os.nice(WORKER_NICE)
+        current = os.nice(0)
+        if current < NICENESS:
+            os.nice(NICENESS - current)
     except OSError:
         log.warning("Could not lower worker priority")
+    try:
+        import torch
+    except ImportError:  # optional: not a dependency of this package
+        return
+    torch.set_num_threads(1)
 
 
 def run_parallel(fn: Callable[..., dict], jobs: Sequence[tuple], workers: int) -> list[dict]:

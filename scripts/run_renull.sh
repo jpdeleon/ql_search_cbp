@@ -8,6 +8,6 @@ source "$(dirname "$0")/limits.sh"
 run=${1:?injection run directory}
 workers=${2:-24}
 
-pinned "$workers" uv run --extra search cbps sensitivity renull "$run" --workers "$workers" \
+capped "$workers" uv run --extra search cbps sensitivity renull "$run" --workers "$workers" \
     2>&1 | grep --line-buffered -v -E "^Downloading URL|UserWarning|warnings.warn" | tee -a "$run/run.log"
 uv run cbps sensitivity freeze "$run" --output config/thresholds.yaml 2>&1 | tee -a "$run/run.log"
