@@ -148,9 +148,12 @@ def test_resource_probes_return_numbers():
 def test_free_cores_is_capped_by_the_cpu_set(monkeypatch):
     from cbpsurvey.search import pool
 
+    monkeypatch.setattr(pool.os, "cpu_count", lambda: 128)  # idle 96 cores: the set binds
     monkeypatch.setattr(pool.os, "sched_getaffinity", lambda pid: {0, 1, 2, 3})
     monkeypatch.setattr(pool.os, "getloadavg", lambda: (0.0, 0.0, 0.0))
     assert pool.free_cores() == 4.0
+    monkeypatch.setattr(pool.os, "cpu_count", lambda: 4)  # 4 x 0.75 idle: the reserve binds
+    assert pool.free_cores() == 3.0
 
 
 def test_init_worker_sets_niceness_to_exactly_18(monkeypatch):
