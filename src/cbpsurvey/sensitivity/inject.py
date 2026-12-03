@@ -39,10 +39,12 @@ EVENT_KEYS = (
 )
 # Two-scale nulls keep observed residual structure slower than this (days) and
 # simulate only faster noise; chunks split at gaps like Quicklook's detrending.
-SLOW_WINDOW_DAYS = 1.0
+# It matches the search's 3-day biweight: only structure the search removes
+# anyway is copied, so real transit-length dips are never inherited by a null.
+SLOW_WINDOW_DAYS = 3.0
 CHUNK_GAP_DAYS = 0.5
 # Recorded with every null set so results from different null models never mix.
-NULL_MODEL = "two-scale-surrogate"
+NULL_MODEL = "two-scale-surrogate-3d"
 NULL_STREAM = 1
 # Fast-noise surrogates: robust clipping level and minimum chunk size.
 OUTLIER_SIGMA = 5.0
@@ -128,20 +130,25 @@ def chunks(time, gap_days=CHUNK_GAP_DAYS):
 def surrogate(values, valid, rng):
     """Gaussian noise with the power spectrum of ``values[valid]`` (random Fourier phases).
 
-    Invalid points (eclipses) are zeroed before the transform and the result is
-    rescaled for their share; outliers beyond OUTLIER_SIGMA robust sigma are
-    clipped so flares and isolated dips do not set the noise level.
+    Invalid points (eclipses) are filled by linear interpolation and the chunk
+    is mirror-extended before the transform, so neither eclipse gaps nor the
+    jump between the chunk's ends turn slow variability into broadband noise.
+    Outliers beyond OUTLIER_SIGMA robust sigma are clipped so flares and
+    isolated dips do not set the noise level.
     """
     good = valid & np.isfinite(values)
     if good.sum() < MIN_CHUNK_POINTS:
         return np.zeros(len(values))
     center = np.median(values[good])
     sigma = 1.4826 * np.median(np.abs(values[good] - center))
-    x = np.where(good, np.clip(values - center, -OUTLIER_SIGMA * sigma, OUTLIER_SIGMA * sigma), 0)
-    amplitude = np.abs(np.fft.rfft(x))
+    index = np.arange(len(values))
+    x = np.clip(values[good] - center, -OUTLIER_SIGMA * sigma, OUTLIER_SIGMA * sigma)
+    x = np.interp(index, index[good], x)
+    mirrored = np.r_[x, x[::-1]]
+    amplitude = np.abs(np.fft.rfft(mirrored))
     amplitude[0] = 0.0
     phases = np.exp(2j * np.pi * rng.uniform(size=len(amplitude)))
-    return np.fft.irfft(amplitude * phases, len(x)) / np.sqrt(good.mean())
+    return np.fft.irfft(amplitude * phases, len(mirrored))[: len(x)]
 
 
 def fast_noise(time, fast, outside, rng):

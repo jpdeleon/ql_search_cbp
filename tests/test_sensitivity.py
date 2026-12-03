@@ -325,22 +325,25 @@ def high_passed_std(time, values, days=1.0):
 
 
 def test_null_flux_keeps_slow_variability_and_fast_noise_level():
-    # Variable star: 5 ppt, 3-day variability the binary model does not capture,
-    # on top of 1 ppt white noise. The null must keep the slow signal and match
-    # the 1 ppt noise on transit timescales, not the 5 ppt total scatter.
-    frame = synthetic_frame(days=12.0)
-    time = frame.time.to_numpy()
-    slow = 5e-3 * np.sin(2 * np.pi * (time - time[0]) / 3.0)
-    flat = frame.normalized_input.to_numpy() + slow
-    frame = frame.assign(normalized_input=flat, flux=flat * 1000.0, raw_flux=flat * 1000.0)
-    out = inject.null_flux(
-        frame, time, dict(epoch_bjd=2459000.0, period_days=PERIOD), np.random.default_rng(4)
-    )
-    outside = ~frame.eclipse_mask.to_numpy()
-    null_flat = out / 1000.0
-    assert high_passed_std(time[outside], null_flat[outside]) == pytest.approx(1e-3, rel=0.35)
-    kept = np.corrcoef(null_flat[outside] - 1, slow[outside])[0, 1]
-    assert kept > 0.9
+    # Variable star: 5 ppt variability the binary model does not capture, on
+    # top of 1 ppt white noise. Variability slower than the search's 3-day
+    # detrend is kept as observed; faster variability is phase-scrambled, so
+    # the null matches the real noise level on transit timescales either way.
+    for period, keep in ((10.0, True), (3.0, False)):
+        frame = synthetic_frame(days=12.0)
+        time = frame.time.to_numpy()
+        slow = 5e-3 * np.sin(2 * np.pi * (time - time[0]) / period)
+        flat = frame.normalized_input.to_numpy() + slow
+        frame = frame.assign(normalized_input=flat, flux=flat * 1000.0, raw_flux=flat * 1000.0)
+        out = inject.null_flux(
+            frame, time, dict(epoch_bjd=2459000.0, period_days=PERIOD), np.random.default_rng(4)
+        )
+        outside = ~frame.eclipse_mask.to_numpy()
+        null_flat = out / 1000.0
+        real = high_passed_std(time[outside], flat[outside])
+        assert high_passed_std(time[outside], null_flat[outside]) == pytest.approx(real, rel=0.25)
+        kept = np.corrcoef(null_flat[outside] - 1, slow[outside])[0, 1]
+        assert bool(kept > 0.9) is keep
 
 
 def test_slow_component_is_gap_and_eclipse_aware():
@@ -451,3 +454,29 @@ def test_cli_renull(tmp_path, monkeypatch):
     monkeypatch.setattr(commands, "run_parallel", lambda fn, jobs, workers: seen.extend(jobs) or [])
     assert cli.main(["sensitivity", "renull", str(tmp_path), "--workers", "2"]) == 0
     assert seen == [(tmp_path, "TIC 1")]
+
+
+def test_slow_component_does_not_copy_transit_length_dips():
+    # A null must not inherit real dips the search could detect: anything
+    # shorter than about a day goes to the phase-scrambled fast part.
+    time = np.arange(0, 12, 2 / 1440)
+    dip = np.where(abs(time - 6.0) < 0.45, -3e-3, 0.0)
+    slow = inject.slow_component(time, dip, np.ones(time.size, dtype=bool))
+    assert abs(slow[abs(time - 6.0) < 0.05]).max() < 1e-3
+
+
+def test_null_model_names_the_slow_window():
+    assert inject.SLOW_WINDOW_DAYS == 3.0
+    assert inject.NULL_MODEL.endswith("3d")
+
+
+def test_surrogate_does_not_leak_slow_power_into_fast_noise():
+    # 3 ppt slow drift plus 1 ppt white noise, with frequent eclipse gaps:
+    # neither the gaps nor the chunk's end-to-start jump may add broadband noise.
+    rng = np.random.default_rng(7)
+    time = np.arange(0, 6, 2 / 1440)
+    values = 3e-3 * (time / 6.0) + 2e-3 * np.sin(2 * np.pi * time / 2.5)
+    values = values + rng.normal(0, 1e-3, time.size)
+    valid = (time % 0.8) > 0.08  # an eclipse every 0.8 d
+    noise = inject.surrogate(values, valid, np.random.default_rng(1))
+    assert high_passed_std(time, noise) == pytest.approx(1e-3, rel=0.2)
