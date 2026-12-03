@@ -1,0 +1,45 @@
+criteria:
+  snr_min: 12.0
+  delta_bic_min: 40.0
+  require_masked: false
+  exclude_eclipse_overlap: true
+  exclude_recurrent_contact: true
+  exclude_repeated_phase: true
+  exclude_gap_overlap: true
+rule: max clear-injection recovery with <= 0 passing null events
+validation:
+  run: runs/inject_v20261202_v4
+  targets: 50
+  failed:
+  - TIC 122682776
+  - TIC 177175199
+  - TIC 202134374
+  - TIC 25156751
+  - TIC 364107753
+  - TIC 439366537
+  results_sha256: 9f7ca696f1fede469c5c379dced6ef4d5519d0fb6c8803b7f537ae0624bcd11b
+  null_model: two-scale-surrogate-3d
+  trials: 680
+  null_curves: 176
+  recovery: 0.10294117647058823
+  recovery_clear: 0.19476744186046513
+  recovery_edge: 0.008928571428571428
+  null_events_passing: 0
+  false_alarms_per_curve_upper95: 0.017045454545454544
+  recovery_by_class:
+    4.0h edge=False 1.0ppt: 0.0
+    4.0h edge=False 2.0ppt: 0.093
+    4.0h edge=False 4.0ppt: 0.302
+    4.0h edge=False 8.0ppt: 0.535
+    4.0h edge=True 1.0ppt: 0.0
+    4.0h edge=True 2.0ppt: 0.0
+    4.0h edge=True 4.0ppt: 0.0
+    4.0h edge=True 8.0ppt: 0.0
+    10.0h edge=False 1.0ppt: 0.0
+    10.0h edge=False 2.0ppt: 0.047
+    10.0h edge=False 4.0ppt: 0.14
+    10.0h edge=False 8.0ppt: 0.442
+    10.0h edge=True 1.0ppt: 0.0
+    10.0h edge=True 2.0ppt: 0.0
+    10.0h edge=True 4.0ppt: 0.0
+    10.0h edge=True 8.0ppt: 0.073
