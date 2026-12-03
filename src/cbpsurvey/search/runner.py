@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from ..catalog.release import code_revision
+from .edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from .lightcurves import fetch_lightcurves, safe_name
 from .pool import MAX_WORKERS, clamp_workers, run_parallel
 
@@ -34,6 +35,7 @@ class RunConfig:
     fluxtype: str = "pdcsap"
     segments: tuple[int, ...] | None = None
     overwrite: bool = False
+    edge_cutoff_days: float = EDGE_CUTOFF_DAYS
 
 
 def status_path(out_dir: Path, target: str) -> Path:
@@ -68,7 +70,7 @@ def _check_identity(target: str, sources: list[dict]) -> None:
 
 def search_target(target: str, mission: str, config: RunConfig) -> dict:
     """Download, search, link and archive one target; return summary fields."""
-    from quicklook.circumbinary import save_results, search
+    from quicklook.circumbinary import save_results
     from quicklook.circumbinary_io import catalog_row, read_curves
     from quicklook.circumbinary_orbits import link_events
 
@@ -76,7 +78,7 @@ def search_target(target: str, mission: str, config: RunConfig) -> dict:
     product, paths = fetch_lightcurves(target, mission, config.cache_dir, config.segments)
     frame, sources = read_curves(paths, config.quality_bitmask, config.fluxtype)
     _check_identity(target, sources)
-    fit, events = search(frame, sources, prior)
+    fit, events = search_with_cutoff(config.edge_cutoff_days)(frame, sources, prior)
     orbits = link_events(frame, fit, events, prior)
     output = archive_path(config.out_dir, target)
     save_results(output, target, frame, sources, prior, fit, events, True, orbits=orbits)

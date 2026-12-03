@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..search.edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from ..search.lightcurves import fetch_lightcurves, safe_name
 
 EVENT_KEYS = (
@@ -61,6 +62,7 @@ class InjectionConfig:
     quality_bitmask: str = "default"
     fluxtype: str = "pdcsap"
     max_segments: int | None = 4
+    edge_cutoff_days: float = EDGE_CUTOFF_DAYS
 
 
 def eligible_centers(time, eclipse, duration, exposure, at_edge):
@@ -269,7 +271,7 @@ def simulate_nulls(base, frame, fit, sources, prior, config, search, rng):
     return nulls
 
 
-def replace_nulls(target, record, search):
+def replace_nulls(target, record, search=None):
     """Re-simulate only the nulls of a completed record with the current null model.
 
     Injected trials do not use the null model, so they are kept. Nulls use
@@ -281,8 +283,11 @@ def replace_nulls(target, record, search):
             **{k: Path(record["config"][k]) for k in ("catalog", "out_dir", "cache_dir")},
             "depths_ppt": tuple(record["config"]["depths_ppt"]),
             "durations_hours": tuple(record["config"]["durations_hours"]),
+            # Records written before the edge cutoff existed searched all data.
+            "edge_cutoff_days": record["config"].get("edge_cutoff_days", 0.0),
         }
     )
+    search = search or search_with_cutoff(config.edge_cutoff_days)
     prior, frame, sources = load_frame(target, record["mission"], config)
     base = frame.copy()
     fit, _ = search(base, sources, prior)
@@ -293,15 +298,13 @@ def replace_nulls(target, record, search):
 
 def rerun_nulls(out_dir: Path, target: str) -> dict:
     """Never raises; updates one record in place, keeping the old one on failure."""
-    from quicklook.circumbinary import search
-
     path = result_path(out_dir, target)
     record = json.loads(path.read_text())
     if record.get("status") != "ok" or record.get("null_model") == NULL_MODEL:
         return dict(target=target, status="skipped")
     start = clock.monotonic()
     try:
-        updated = replace_nulls(target, record, search)
+        updated = replace_nulls(target, record)
     except Exception as exc:  # noqa: BLE001 - failures are counted per target
         return dict(target=target, status="failed", error=str(exc)[:300])
     updated["null_elapsed_s"] = round(clock.monotonic() - start, 1)
@@ -315,8 +318,7 @@ def result_path(out_dir: Path, target: str) -> Path:
 
 def run_target(target: str, mission: str, config: InjectionConfig) -> dict:
     """Never raises; writes one JSON record per target."""
-    from quicklook.circumbinary import search
-
+    search = search_with_cutoff(config.edge_cutoff_days)
     start = clock.monotonic()
     record = dict(target=target, mission=mission, config=asdict(config))
     try:

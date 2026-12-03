@@ -8,6 +8,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from .search.edges import EDGE_CUTOFF_DAYS
+
+EDGE_HELP = "Days at each segment edge excluded from the search"
+
 log = logging.getLogger("cbpsurvey")
 
 
@@ -59,6 +63,7 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument("--quality-bitmask", default="default")
     run.add_argument("--overwrite", action="store_true", help="Re-run completed targets")
     run.add_argument("--retry-failed", action="store_true", help="Re-run failed targets")
+    run.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
 
     fetch = actions.add_parser("fetch", help="Download light curves before searching")
     fetch.add_argument("catalog", type=Path)
@@ -80,6 +85,7 @@ def _run_search(args: argparse.Namespace) -> None:
             quality_bitmask=args.quality_bitmask,
             segments=tuple(args.segments) if args.segments else None,
             overwrite=args.overwrite,
+            edge_cutoff_days=args.edge_cutoff,
         )
         records = runner.run_batch(config, args.workers, args.limit, args.target, args.retry_failed)
         failed = sum(r["status"] != "ok" for r in records)
@@ -119,6 +125,7 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     known.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
     known.add_argument("--workers", type=int, default=3)
     known.add_argument("--overwrite", action="store_true")
+    known.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
 
     score = actions.add_parser("score-known", help="Compare control events with publications")
     score.add_argument("run_dir", type=Path)
@@ -131,6 +138,7 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     inj.add_argument("--size", type=int, default=50)
     inj.add_argument("--seed", type=int, default=80081)
     inj.add_argument("--workers", type=int, default=50, help="Processes (capped at 50)")
+    inj.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
 
     renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
     renull.add_argument("run_dir", type=Path)
@@ -148,13 +156,15 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
     if args.action == "benchmark-catalog":
         log.info("Wrote %s", commands.write_benchmark_catalog(args.snapshot, args.out))
     elif args.action == "known":
-        commands.run_known(args.catalog, args.out, args.cache, args.workers, args.overwrite)
+        commands.run_known(
+            args.catalog, args.out, args.cache, args.workers, args.overwrite, args.edge_cutoff
+        )
     elif args.action == "score-known":
         for path in commands.score_known(args.run_dir, args.criteria):
             log.info("Wrote %s", path)
     elif args.action == "inject":
         commands.run_injections(
-            args.catalog, args.out, args.cache, args.size, args.workers, args.seed
+            args.catalog, args.out, args.cache, args.size, args.workers, args.seed, args.edge_cutoff
         )
     elif args.action == "renull":
         records = commands.rerun_nulls(args.run_dir, args.workers)
