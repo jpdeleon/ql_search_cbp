@@ -343,3 +343,30 @@ def test_apply_vetting_splits_blends_periodic_and_stellar_events():
     assert steps["centroid shift > 3 sigma"] == (1, 5)
     assert steps["strictly periodic below the stability limit"] == (3, 2)
     assert steps["deeper than 30 ppt (to tertiary-eclipse list)"] == (1, 1)
+
+
+def test_planet_host_flags_binary_period_matching_a_toi():
+    toi = pd.DataFrame(dict(label=["TOI 9.01"], tic=[9], period=[8.880], disposition=["CP"]))
+    assert shortlist.planet_host_period(9, 8.8804, toi) == "TOI 9.01"
+    assert shortlist.planet_host_period(9, 17.762, toi) == "TOI 9.01"  # twice the period
+    assert shortlist.planet_host_period(9, 10.0, toi) is None
+    assert shortlist.planet_host_period(8, 8.88, toi) is None
+    assert shortlist.planet_host_period(None, 8.88, toi) is None
+    single = pd.DataFrame(
+        dict(label=["TOI 9.02", "TOI 9.03"], tic=[9, 9], period=[0.0, np.nan], disposition="CP")
+    )
+    assert shortlist.planet_host_period(9, 8.88, single) is None  # single-transit TOIs
+    # Many TOIs are eclipsing binaries first flagged as candidates: only
+    # confirmed or known planets explain the binary period.
+    for disposition in ("PC", "APC", "FP", None):
+        assert shortlist.planet_host_period(9, 8.88, toi.assign(disposition=disposition)) is None
+
+
+def test_apply_vetting_rejects_misclassified_planet_hosts_first():
+    rows = vetting_rows().assign(tic=[1, 2, 3, 4, 4, 4], binary_period_days=10.0)
+    toi = pd.DataFrame(dict(label=["TOI 4.01"], tic=[4], period=[10.0], disposition=["KP"]))
+    kept, _, rejected, counts = shortlist.apply_vetting(rows, toi)
+    assert counts[0]["step"] == "binary period is a known planet's (not an eclipsing binary)"
+    assert counts[0]["rejected"] == 3
+    reasons = rejected.set_index("event_id").vetting_status
+    assert reasons["TIC C#1"].startswith("binary period matches TOI 4.01")

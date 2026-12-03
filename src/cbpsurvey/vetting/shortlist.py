@@ -27,6 +27,13 @@ MIN_PERIODIC_EVENTS = 3
 PERIOD_TOLERANCE_DAYS = 0.05
 PERIOD_SEARCH_FRACTION = 0.005
 PERIOD_GRID_POINTS = 20001
+# A "binary" period within this fraction of 1/2, 1 or 2 times a TOI period on
+# the same star is a planet's transit period: the target is not an EB.
+PLANET_PERIOD_TOLERANCE = 0.01
+PLANET_PERIOD_RATIOS = (0.5, 1.0, 2.0)
+# Only confirmed or known planets: candidate and false-positive TOIs on these
+# targets are mostly the eclipsing binary itself, first flagged as a transit.
+PLANET_DISPOSITIONS = ("CP", "KP")
 # Events closer than this (or two durations) belong to one conjunction.
 CONJUNCTION_MERGE_DAYS = 1.0
 SHORTLIST_COLUMNS = (
@@ -178,15 +185,36 @@ def strict_period(times: np.ndarray, period_min: float, duration: float) -> floa
     return float(trial[best]) if worst[best] < PERIOD_TOLERANCE_DAYS else None
 
 
+def planet_host_period(tic, binary_period: float, toi: pd.DataFrame | None) -> str | None:
+    """Label of a TOI on ``tic`` whose period explains the catalog's binary period."""
+    if toi is None or tic is None or pd.isna(tic) or not np.isfinite(binary_period):
+        return None
+    rows = toi[
+        (toi.tic == int(tic))
+        & (toi.period > 0)  # skips single-transit TOIs
+        & toi.disposition.isin(PLANET_DISPOSITIONS)
+    ]
+    for ref in rows.itertuples():
+        ratios = binary_period / ref.period / np.array(PLANET_PERIOD_RATIOS)
+        if np.any(np.abs(ratios - 1) < PLANET_PERIOD_TOLERANCE):
+            return str(ref.label)
+    return None
+
+
 def apply_vetting(
-    table: pd.DataFrame,
+    table: pd.DataFrame, toi: pd.DataFrame | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
     """Split vetted candidates into (kept, tertiary-eclipse list, rejected, counts).
 
-    In order: an in-transit centroid shift above 3 sigma (off-target source); a
-    strictly periodic event train below the stability limit (background
-    eclipsing binary); a depth above MAX_PLANET_DEPTH (possible stellar
-    eclipse, kept in its own list). Missing centroid coverage is not a rejection.
+    In order:
+    1. the catalog binary period is a known planet's transit period (a planet
+       host misclassified as an eclipsing binary);
+    2. an in-transit centroid shift above 3 sigma (off-target source);
+    3. a strictly periodic event train below the stability limit (background
+       eclipsing binary);
+    4. a depth above MAX_PLANET_DEPTH (possible stellar eclipse, kept in its
+       own list).
+    Missing centroid coverage is not a rejection.
     """
     status = pd.Series("", index=table.index, dtype=object)
     counts, remaining = [], pd.Series(True, index=table.index)
@@ -197,6 +225,22 @@ def apply_vetting(
         remaining[hit] = False
         counts.append(dict(step=label, remaining=int(remaining.sum()), rejected=int(hit.sum())))
 
+    tics = table.get("tic", pd.Series(None, index=table.index))
+    planet = pd.Series(
+        [
+            planet_host_period(t, float(p), toi)
+            for t, p in zip(tics, table.binary_period_days, strict=True)
+        ]
+        if "binary_period_days" in table
+        else [None] * len(table),
+        index=table.index,
+        dtype=object,
+    )
+    step(
+        "binary period is a known planet's (not an eclipsing binary)",
+        planet.notna(),
+        planet.map(lambda label: f"binary period matches {label}: planet host, not an EB"),
+    )
     sigma = table.get("centroid_sigma", pd.Series(np.nan, index=table.index))
     centroid = table.centroid_ok.map(lambda v: v is False)
     step(
@@ -282,7 +326,7 @@ def build_shortlist(
     table = pd.DataFrame(rows, columns=[*SHORTLIST_COLUMNS, "centroid_ok", "dist_to_gap"])
     known = table[table.novelty.isin(KNOWN)]
     candidates = table[~table.novelty.isin(KNOWN)]
-    new, stellar, rejected, vetting = apply_vetting(candidates)
+    new, stellar, rejected, vetting = apply_vetting(candidates, refs.get("ephemerides"))
     new = new.sort_values("score", ascending=False)
     new = new.assign(rank=np.arange(1, len(new) + 1))
     out_dir.mkdir(parents=True, exist_ok=True)

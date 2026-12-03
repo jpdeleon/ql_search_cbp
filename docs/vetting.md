@@ -24,11 +24,12 @@ Each event in `events.csv` is tested in this fixed order and counted at the firs
 
 ## Vetting rejections
 
-Events that pass the criteria and are not known recoveries then face three vetting rules, in this order. Each rule is counted in `shortlist_summary.json → vetting`, and each rejected event gets a reason in `vetting_status`.
+Events that pass the criteria and are not known recoveries then face four vetting rules, in this order. Each rule is counted in `shortlist_summary.json → vetting`, and each rejected event gets a reason in `vetting_status`.
 
-1. **Centroid shift > 3σ.** The in-transit centroid moves, which points to an off-target source. These go to `vetting_rejected.csv`. Missing centroid coverage is not a rejection.
-2. **Strictly periodic below the stability limit.** At least 3 events (one per conjunction: events within max(2 durations, 1 d) are merged) lie within 0.05 d of a linear ephemeris whose period is below the target's minimum stable circumbinary period (`period_min_days`). A circumbinary planet can neither orbit that fast nor transit strictly periodically, so the train points to a background eclipsing binary. These go to `vetting_rejected.csv`.
-3. **Deeper than 30 ppt.** Implausible for a planet in the binary's combined light. These events are kept, as possible tertiary (stellar) eclipses, in `tertiary_candidates.csv`.
+1. **The binary period is a known planet's.** The catalog period is within 1% of ½, 1 or 2 times the period of a confirmed or known planet (TOI disposition CP or KP) on the same TIC, so the "eclipses" are planet transits and the target is a single planet host misclassified as an eclipsing binary (e.g. TIC 269701147 = HD 191939, whose 8.88 d "binary" period is planet b). Candidate and false-positive TOIs are ignored: on these targets they are mostly the eclipsing binary itself, first flagged as a transit. In catalog v20261202, 51 of 1541 targets match a CP/KP planet. These go to `vetting_rejected.csv`.
+2. **Centroid shift > 3σ.** The in-transit centroid moves, which points to an off-target source. These go to `vetting_rejected.csv`. Missing centroid coverage is not a rejection.
+3. **Strictly periodic below the stability limit.** At least 3 events (one per conjunction: events within max(2 durations, 1 d) are merged) lie within 0.05 d of a linear ephemeris whose period is below the target's minimum stable circumbinary period (`period_min_days`). A circumbinary planet can neither orbit that fast nor transit strictly periodically, so the train points to a background eclipsing binary. These go to `vetting_rejected.csv`.
+4. **Deeper than 30 ppt.** Implausible for a planet in the binary's combined light. These events are kept, as possible tertiary (stellar) eclipses, in `tertiary_candidates.csv`.
 
 ## Vetting diagnostics on survivors
 
