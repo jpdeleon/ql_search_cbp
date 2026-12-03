@@ -2,6 +2,13 @@
 
 - Do not overload the server. Use up to 50 cores only and nice=18.
 - use uv not pip
+- Never overload external servers (MAST, NASA Exoplanet Archive, ExoFOP, Gaia,
+  VizieR, Zenodo, ...). At most 4 concurrent requests per service, and never
+  query from inside a many-worker pool: fetch first with a few threads, cache
+  the results locally, then compute from the cache. Back off exponentially on
+  HTTP 429 or 5xx (honour Retry-After) and give up after a few attempts.
+  Prefer one bulk or TAP query over a loop of per-object requests, and never
+  re-download what is already cached.
 
 # Running parallel jobs on the shared server
 
