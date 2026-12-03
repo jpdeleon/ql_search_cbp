@@ -22,9 +22,9 @@ log = logging.getLogger(__name__)
 MAX_WORKERS = 50
 # Shared machine: leave this fraction of cores for other users.
 RESERVED_CORE_FRACTION = 0.25
-# Peak resident memory of one Quicklook search (generous), and the share of
-# currently available memory the pool may use.
-WORKER_MEMORY_GB = 2.0
+# Peak resident memory of one Quicklook search (generous: 0.38 GB measured over
+# the survey's TESS light curves), and the share of available memory the pool may use.
+WORKER_MEMORY_GB = 1.0
 MEMORY_FRACTION = 0.5
 # Workers run at exactly this niceness (AGENTS.md).
 NICENESS = 18

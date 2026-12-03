@@ -130,7 +130,7 @@ def test_safe_workers_respects_load_and_memory(monkeypatch):
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 1000.0)
     assert pool.safe_workers(46) == 20
     monkeypatch.setattr(pool, "available_memory_gb", lambda: 40.0)
-    assert pool.safe_workers(46) == 10
+    assert pool.safe_workers(46) == 20
     monkeypatch.setattr(pool, "free_cores", lambda: -5.0)
     assert pool.safe_workers(46) == 1
     monkeypatch.setattr(pool, "free_cores", lambda: 99.0)
