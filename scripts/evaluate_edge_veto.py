@@ -18,7 +18,7 @@ from cbpsurvey.sensitivity.thresholds import SNR_GRID, Criteria, load_results
 sys.path.insert(0, str(Path(__file__).parent))
 from inspect_null_false_alarms import cached_times, gap_distance  # noqa: E402
 
-EDGE_VETO_DAYS = (0.0, 0.25, 0.5, 1.0)
+EDGE_VETO_DAYS = (0.0, 0.1, 0.25, 0.5, 1.0)
 
 
 def times_by_target(directory: str, cache: Path) -> dict[str, np.ndarray]:
