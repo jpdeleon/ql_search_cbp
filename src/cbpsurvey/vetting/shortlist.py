@@ -18,6 +18,17 @@ from .novelty import classify_event
 KNOWN = {"known_cbp_host", "known_toi_event", "prior_survey_event"}
 # Masked/residual depth ratios outside this range indicate detrending dependence.
 DEPTH_RATIO_RANGE = (0.5, 2.0)
+# Deeper dips are implausible for a planet in the binary's combined light and
+# go to a separate list of possible tertiary (stellar) eclipses.
+MAX_PLANET_DEPTH = 0.030
+# Strict periodicity: at least this many events, all within this many days of
+# a linear ephemeris whose period is below the circumbinary stability limit.
+MIN_PERIODIC_EVENTS = 3
+PERIOD_TOLERANCE_DAYS = 0.05
+PERIOD_SEARCH_FRACTION = 0.005
+PERIOD_GRID_POINTS = 20001
+# Events closer than this (or two durations) belong to one conjunction.
+CONJUNCTION_MERGE_DAYS = 1.0
 SHORTLIST_COLUMNS = (
     "rank",
     "priority",
@@ -138,6 +149,86 @@ def score_event(row: dict) -> tuple[float, str, list[str]]:
     return round(score, 2), priority, notes
 
 
+def strict_period(times: np.ndarray, period_min: float, duration: float) -> float | None:
+    """Period of a strictly periodic event train faster than ``period_min``, else None.
+
+    A circumbinary planet cannot orbit faster than the stability limit, and its
+    transits are not strictly periodic; a train that is both points to a
+    background eclipsing binary. Events of one conjunction (closer than
+    CONJUNCTION_MERGE_DAYS or two durations) are merged first, and the trial
+    periods span the uncertainty of the shortest spacing.
+    """
+    t = np.sort(np.asarray(times, dtype=float))
+    if t.size:
+        t = t[np.r_[True, np.diff(t) > max(2 * duration, CONJUNCTION_MERGE_DAYS)]]
+    if t.size < MIN_PERIODIC_EVENTS or not np.isfinite(period_min):
+        return None
+    shortest = float(np.min(np.diff(t)))
+    if shortest >= period_min:
+        return None
+    trial = shortest * np.linspace(
+        1 - PERIOD_SEARCH_FRACTION, 1 + PERIOD_SEARCH_FRACTION, PERIOD_GRID_POINTS
+    )
+    offsets = t - t[0]
+    cycles = np.round(offsets[None, :] / trial[:, None])
+    residual = offsets[None, :] - cycles * trial[:, None]
+    residual -= residual.mean(axis=1, keepdims=True)
+    worst = np.abs(residual).max(axis=1)
+    best = int(np.argmin(worst))
+    return float(trial[best]) if worst[best] < PERIOD_TOLERANCE_DAYS else None
+
+
+def apply_vetting(
+    table: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
+    """Split vetted candidates into (kept, tertiary-eclipse list, rejected, counts).
+
+    In order: an in-transit centroid shift above 3 sigma (off-target source); a
+    strictly periodic event train below the stability limit (background
+    eclipsing binary); a depth above MAX_PLANET_DEPTH (possible stellar
+    eclipse, kept in its own list). Missing centroid coverage is not a rejection.
+    """
+    status = pd.Series("", index=table.index, dtype=object)
+    counts, remaining = [], pd.Series(True, index=table.index)
+
+    def step(label: str, mask: pd.Series, reasons: pd.Series) -> None:
+        hit = remaining & mask
+        status[hit] = reasons[hit]
+        remaining[hit] = False
+        counts.append(dict(step=label, remaining=int(remaining.sum()), rejected=int(hit.sum())))
+
+    sigma = table.get("centroid_sigma", pd.Series(np.nan, index=table.index))
+    centroid = table.centroid_ok.map(lambda v: v is False)
+    step(
+        "centroid shift > 3 sigma",
+        centroid,
+        sigma.map(lambda v: f"centroid shift {v:.1f} sigma" if pd.notna(v) else "centroid shift"),
+    )
+    periodic = pd.Series("", index=table.index, dtype=object)
+    for _, group in table.groupby("target"):
+        period = strict_period(
+            group.t0.to_numpy(),
+            float(group.period_min_days.iloc[0]),
+            float(group.duration.max()),
+        )
+        if period is not None:
+            periodic[group.index] = (
+                f"strictly periodic at {period:.4f} d, below the stability limit "
+                f"{float(group.period_min_days.iloc[0]):.1f} d"
+            )
+    step("strictly periodic below the stability limit", periodic != "", periodic)
+    deep = table.depth > MAX_PLANET_DEPTH
+    step(
+        f"deeper than {MAX_PLANET_DEPTH * 1e3:.0f} ppt (to tertiary-eclipse list)",
+        deep,
+        table.depth.map(lambda d: f"depth {d * 1e3:.0f} ppt: possible stellar eclipse"),
+    )
+    table = table.assign(vetting_status=status.where(status != "", "kept"))
+    stellar = table[deep & table.vetting_status.str.startswith("depth")]
+    rejected = table[~remaining & ~table.index.isin(stellar.index)]
+    return table[remaining], stellar, rejected, counts
+
+
 def extract_figures(archive: Path, event_index: int, out_dir: Path) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
     wanted = {
@@ -190,16 +281,24 @@ def build_shortlist(
             rows.append(row)
     table = pd.DataFrame(rows, columns=[*SHORTLIST_COLUMNS, "centroid_ok", "dist_to_gap"])
     known = table[table.novelty.isin(KNOWN)]
-    new = table[~table.novelty.isin(KNOWN)].sort_values("score", ascending=False)
+    candidates = table[~table.novelty.isin(KNOWN)]
+    new, stellar, rejected, vetting = apply_vetting(candidates)
+    new = new.sort_values("score", ascending=False)
     new = new.assign(rank=np.arange(1, len(new) + 1))
     out_dir.mkdir(parents=True, exist_ok=True)
-    new[list(SHORTLIST_COLUMNS)].to_csv(out_dir / "shortlist.csv", index=False)
-    known[list(SHORTLIST_COLUMNS)].to_csv(out_dir / "known_recoveries.csv", index=False)
+    columns = list(SHORTLIST_COLUMNS)
+    new[columns].to_csv(out_dir / "shortlist.csv", index=False)
+    known[columns].to_csv(out_dir / "known_recoveries.csv", index=False)
+    stellar[[*columns, "vetting_status"]].to_csv(out_dir / "tertiary_candidates.csv", index=False)
+    rejected[[*columns, "vetting_status"]].to_csv(out_dir / "vetting_rejected.csv", index=False)
     summary = dict(
         criteria=criteria.__dict__,
         funnel=counts,
         candidates_after_criteria=int(len(table)),
         known_recoveries=int(len(known)),
+        vetting=vetting,
+        vetting_rejected=int(len(rejected)),
+        tertiary_candidates=int(len(stellar)),
         shortlist=int(len(new)),
         shortlist_by_priority=new.priority.value_counts().to_dict(),
         reference_tables={k: v for k, v in refs["manifest"].items()},

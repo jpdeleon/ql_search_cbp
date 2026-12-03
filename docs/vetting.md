@@ -20,6 +20,15 @@ Each event in `events.csv` is tested in this fixed order and counted at the firs
 5. S/N below the frozen minimum.
 6. ΔBIC versus the systematics model below the frozen minimum.
 7. Missing from the independent eclipse-masked reduction, when the frozen criteria require it.
+8. The box runs into a data gap or edge (`dist_to_gap` < duration/2): one side has no baseline. This veto is part of the frozen criteria and is applied identically to injected and null events.
+
+## Vetting rejections
+
+Events that pass the criteria and are not known recoveries then face three vetting rules, in this order. Each rule is counted in `shortlist_summary.json → vetting`, and each rejected event gets a reason in `vetting_status`.
+
+1. **Centroid shift > 3σ.** The in-transit centroid moves, which points to an off-target source. These go to `vetting_rejected.csv`. Missing centroid coverage is not a rejection.
+2. **Strictly periodic below the stability limit.** At least 3 events (one per conjunction: events within max(2 durations, 1 d) are merged) lie within 0.05 d of a linear ephemeris whose period is below the target's minimum stable circumbinary period (`period_min_days`). A circumbinary planet can neither orbit that fast nor transit strictly periodically, so the train points to a background eclipsing binary. These go to `vetting_rejected.csv`.
+3. **Deeper than 30 ppt.** Implausible for a planet in the binary's combined light. These events are kept, as possible tertiary (stellar) eclipses, in `tertiary_candidates.csv`.
 
 ## Vetting diagnostics on survivors
 
@@ -52,7 +61,7 @@ Every surviving event is compared against these references. Each row records the
 
 The prior-survey epochs were transcribed from text summaries of the papers. The time system of Oddo et al. was not confirmed, so these rows carry wide tolerances and are marked for verification.
 
-Events with status `known_cbp_host`, `known_toi_event` or `prior_survey_event` go to `known_recoveries.csv`. Everything else is ranked in `shortlist.csv`.
+Events with status `known_cbp_host`, `known_toi_event` or `prior_survey_event` go to `known_recoveries.csv`. Everything else faces the vetting rejections, and the survivors are ranked in `shortlist.csv`.
 
 ## Outputs
 
@@ -64,7 +73,8 @@ Events with status `known_cbp_host`, `known_toi_event` or `prior_survey_event` g
   - diagnostics, number of distinct conjunctions, planet-period range and hypotheses
   - novelty status and notes, vetting notes, figure paths
 - `known_recoveries.csv`: the same columns, for events on known systems.
-- `shortlist_summary.json`: frozen criteria, rejection funnel, counts by priority, and the reference-table manifest (URL, sha256, retrieval time).
+- `vetting_rejected.csv` and `tertiary_candidates.csv`: the same columns plus `vetting_status`, the reason for each event.
+- `shortlist_summary.json`: frozen criteria, rejection funnel, vetting counts, counts by priority, and the reference-table manifest (URL, sha256, retrieval time).
 - `figures/<event>/`: event, eclipse and light-curve panels taken from the Quicklook archive.
 
 An empty `shortlist.csv` is a valid result. It is interpreted together with the funnel counts and the step 4 sensitivity.

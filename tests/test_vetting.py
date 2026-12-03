@@ -291,3 +291,55 @@ def test_cli_vet_shortlist(tmp_path, monkeypatch):
     ]
     assert cli.main(args) == 0
     assert (tmp_path / "out" / "shortlist_summary.json").exists()
+
+
+def test_strict_period_finds_a_background_eclipsing_binary():
+    rng = np.random.default_rng(2)
+    period = 15.5713
+    times = np.array([0, 160, 161, 162]) * period + 2458676.1 + rng.normal(0, 0.005, 4)
+    found = shortlist.strict_period(times, period_min=43.9, duration=0.1)
+    assert found == pytest.approx(period, abs=1e-3)
+    # Allowed circumbinary period, too few events, or irregular times: not periodic.
+    assert shortlist.strict_period(times, period_min=10.0, duration=0.1) is None
+    assert shortlist.strict_period(times[:2], period_min=43.9, duration=0.1) is None
+    assert shortlist.strict_period(np.array([0.0, 13.1, 31.7, 47.3]), 43.9, 0.1) is None
+
+
+def test_strict_period_ignores_events_of_one_conjunction():
+    # Two dips 0.4 d apart (one transit pair) must not define a period.
+    times = np.array([100.0, 100.4, 850.0])
+    assert shortlist.strict_period(times, period_min=15.5, duration=0.2) is None
+
+
+def vetting_rows():
+    base = dict(
+        centroid_ok=True,
+        depth=4e-3,
+        duration=0.2,
+        period_min_days=40.0,
+        score=10.0,
+        vetting_notes="",
+    )
+    rows = [
+        dict(base, target="TIC A", event_id="TIC A#1", t0=10.0, centroid_ok=False),
+        dict(base, target="TIC B", event_id="TIC B#1", t0=20.0, depth=0.05),
+        dict(base, target="TIC D", event_id="TIC D#1", t0=40.0, centroid_ok=None),
+    ]
+    rows += [
+        dict(base, target="TIC C", event_id=f"TIC C#{i}", t0=30.0 + n * 12.9)
+        for i, n in enumerate((0, 1, 55), 1)
+    ]
+    return pd.DataFrame(rows)
+
+
+def test_apply_vetting_splits_blends_periodic_and_stellar_events():
+    kept, stellar, rejected, counts = shortlist.apply_vetting(vetting_rows())
+    assert list(kept.event_id) == ["TIC D#1"]  # no centroid coverage is not a rejection
+    assert list(stellar.event_id) == ["TIC B#1"]
+    reasons = dict(zip(rejected.event_id, rejected.vetting_status, strict=True))
+    assert reasons["TIC A#1"].startswith("centroid shift")
+    assert all(reasons[f"TIC C#{i}"].startswith("strictly periodic") for i in (1, 2, 3))
+    steps = {c["step"]: (c["rejected"], c["remaining"]) for c in counts}
+    assert steps["centroid shift > 3 sigma"] == (1, 5)
+    assert steps["strictly periodic below the stability limit"] == (3, 2)
+    assert steps["deeper than 30 ppt (to tertiary-eclipse list)"] == (1, 1)
