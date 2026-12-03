@@ -161,12 +161,12 @@ def test_criteria_rejects_a_box_that_runs_into_a_data_gap():
 
 def test_freeze_refuses_results_without_gap_distances(tmp_path):
     write_injections(tmp_path)
-    path = next((tmp_path / "injections").glob("*.json"))
-    record = json.loads(path.read_text())
-    for trial in record["trials"]:
-        for e in trial["matched"]:
-            e.pop("dist_to_gap")
-    path.write_text(json.dumps(record))
+    for path in (tmp_path / "injections").glob("*.json"):  # failed records have no trials
+        record = json.loads(path.read_text())
+        for trial in record.get("trials", []):
+            for e in trial["matched"]:
+                e.pop("dist_to_gap")
+        path.write_text(json.dumps(record))
     with pytest.raises(ValueError, match="dist_to_gap"):
         thresholds.freeze(tmp_path, tmp_path / "t.yaml")
 
