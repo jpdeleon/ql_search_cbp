@@ -1,0 +1,4 @@
+target,mission,tic,kic,ra_deg,dec_deg,mag,morphology,period_days,epoch_bjd,secondary_phase,radius_sum_over_a,radius_ratio,mass_ratio,inclination_deg,eccentricity,omega_deg,flux_ratio,period_days_source,epoch_bjd_source,secondary_phase_source,radius_sum_over_a_source,radius_ratio_source,mass_ratio_source,inclination_deg_source,eccentricity_source,omega_deg_source,flux_ratio_source
+KIC 8572936,Kepler,272369124,8572936,296.43582,44.64156,14.875,0.04,27.7958079,2454979.723,,,,0.9740920525,,,,,kirk2016,kirk2016,,,,southworth2015,,,,
+KIC 9837578,Kepler,271040768,9837578,294.49697,46.68971,15.726,0.08,20.733749,2454965.846,,,,0.9118008653,,,,,kirk2016,kirk2016,,,,southworth2015,,,,
+TIC 260128333,TESS,260128333,,92.13319962,-59.54113338,11.4881,0.1231063,14.60858282,2458585.167,,,,,,,,,prsa2022,prsa2022,,,,,,,,

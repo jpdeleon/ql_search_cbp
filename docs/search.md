@@ -19,7 +19,7 @@ uv run cbps search aggregate runs/tess_v20261202
 
 ## Resources
 
-The runner uses at most 50 worker processes (`MAX_WORKERS`), and larger requests are capped. Workers are spawned with `OMP/OPENBLAS/MKL_NUM_THREADS=1`, so the pool uses no more cores than it has workers. A four-target trial took about 70 s per target.
+The runner follows the shared-server rule in `AGENTS.md`. It uses at most 50 worker processes (`MAX_WORKERS`), and larger requests are capped, as are requests above the job's cgroup CPU quota, CPU affinity, free cores or memory. Workers run single-threaded at niceness 18. Start heavy jobs with `scripts/limits.sh`'s `capped N`, which pins them to the N least-busy CPUs (a hard cap on every process and thread) and caps memory with `systemd-run`. A systemd `CPUQuota` is not used: this server does not delegate the cgroup `cpu` controller to users, so it would be silently ignored. A four-target trial took about 70 s per target.
 
 ## Survey tables
 

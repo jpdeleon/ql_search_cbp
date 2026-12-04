@@ -8,6 +8,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from .search.edges import EDGE_CUTOFF_DAYS
+
+EDGE_HELP = "Days at each segment edge excluded from the search"
+
 log = logging.getLogger("cbpsurvey")
 
 
@@ -59,6 +63,7 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument("--quality-bitmask", default="default")
     run.add_argument("--overwrite", action="store_true", help="Re-run completed targets")
     run.add_argument("--retry-failed", action="store_true", help="Re-run failed targets")
+    run.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
 
     fetch = actions.add_parser("fetch", help="Download light curves before searching")
     fetch.add_argument("catalog", type=Path)
@@ -80,6 +85,7 @@ def _run_search(args: argparse.Namespace) -> None:
             quality_bitmask=args.quality_bitmask,
             segments=tuple(args.segments) if args.segments else None,
             overwrite=args.overwrite,
+            edge_cutoff_days=args.edge_cutoff,
         )
         records = runner.run_batch(config, args.workers, args.limit, args.target, args.retry_failed)
         failed = sum(r["status"] != "ok" for r in records)
@@ -105,12 +111,77 @@ def _run_search(args: argparse.Namespace) -> None:
             log.info("Wrote %s", path)
 
 
+def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
+    sens = sub.add_parser("sensitivity", help="Step 4: recovery, injections, frozen criteria")
+    actions = sens.add_subparsers(dest="action", required=True)
+
+    bench = actions.add_parser("benchmark-catalog", help="Binary-only rows for known CBP hosts")
+    bench.add_argument("snapshot", type=Path)
+    bench.add_argument("--out", type=Path, default=Path("benchmarks/benchmark_catalog.csv"))
+
+    known = actions.add_parser("known", help="Blind search of the known-planet controls")
+    known.add_argument("--catalog", type=Path, default=Path("benchmarks/benchmark_catalog.csv"))
+    known.add_argument("--out", type=Path, required=True)
+    known.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    known.add_argument("--workers", type=int, default=3)
+    known.add_argument("--overwrite", action="store_true")
+    known.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
+
+    score = actions.add_parser("score-known", help="Compare control events with publications")
+    score.add_argument("run_dir", type=Path)
+    score.add_argument("--criteria", type=Path, help="Frozen thresholds YAML")
+
+    inj = actions.add_parser("inject", help="Injection-recovery and nulls on a seeded sample")
+    inj.add_argument("catalog", type=Path)
+    inj.add_argument("--out", type=Path, required=True)
+    inj.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    inj.add_argument("--size", type=int, default=50)
+    inj.add_argument("--seed", type=int, default=80081)
+    inj.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
+    inj.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
+
+    renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
+    renull.add_argument("run_dir", type=Path)
+    renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
+
+    freeze = actions.add_parser("freeze", help="Choose and freeze candidate criteria")
+    freeze.add_argument("run_dir", type=Path)
+    freeze.add_argument("--output", type=Path, default=Path("config/thresholds.yaml"))
+    freeze.add_argument("--max-null-events", type=int, default=0)
+
+
+def _run_sensitivity(args: argparse.Namespace) -> None:
+    from .sensitivity import commands, thresholds
+
+    if args.action == "benchmark-catalog":
+        log.info("Wrote %s", commands.write_benchmark_catalog(args.snapshot, args.out))
+    elif args.action == "known":
+        commands.run_known(
+            args.catalog, args.out, args.cache, args.workers, args.overwrite, args.edge_cutoff
+        )
+    elif args.action == "score-known":
+        for path in commands.score_known(args.run_dir, args.criteria):
+            log.info("Wrote %s", path)
+    elif args.action == "inject":
+        commands.run_injections(
+            args.catalog, args.out, args.cache, args.size, args.workers, args.seed, args.edge_cutoff
+        )
+    elif args.action == "renull":
+        records = commands.rerun_nulls(args.run_dir, args.workers)
+        counts = {s: sum(r["status"] == s for r in records) for s in ("ok", "skipped", "failed")}
+        log.info("Re-simulated nulls: %s", counts)
+    elif args.action == "freeze":
+        frozen = thresholds.freeze(args.run_dir, args.output, args.max_null_events)
+        log.info("Froze %s -> %s", frozen["criteria"], args.output)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cbps", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="stage", required=True)
     _catalog_parser(sub)
     _search_parser(sub)
+    _sensitivity_parser(sub)
     return parser
 
 
@@ -124,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
             _run_catalog(args)
         elif args.stage == "search":
             _run_search(args)
+        elif args.stage == "sensitivity":
+            _run_sensitivity(args)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         log.error("%s", exc)
         return 1
