@@ -1,0 +1,48 @@
+{
+  "selection": "kepler_detached",
+  "config": "selection_kepler_detached.yaml",
+  "config_text": "# Kepler sample for recovery benchmarks and injection tests (not the discovery sample).\nname: kepler_detached\ndescription: >-\n  Detached Kepler binaries from Kirk et al. (2016) used to benchmark recovery and\n  sensitivity on long-baseline photometry.\nmission: Kepler\nmorphology_max: 0.5\nperiod_min_days: 1.0\nperiod_max_days: 50.0\nmag_max: 16.0\nmax_catalog_signals: 1\nexclude_flags:\n  - flag_contact_candidate\n",
+  "cutflow": [
+    {
+      "cut": "input",
+      "remaining": 7441
+    },
+    {
+      "cut": "mission",
+      "remaining": 2863
+    },
+    {
+      "cut": "finite ephemeris",
+      "remaining": 2863
+    },
+    {
+      "cut": "epoch not suspect",
+      "remaining": 2845
+    },
+    {
+      "cut": "morphology <= 0.5",
+      "remaining": 1396
+    },
+    {
+      "cut": "1.0 <= period <= 50.0 d",
+      "remaining": 1135
+    },
+    {
+      "cut": "magnitude <= 16.0",
+      "remaining": 1045
+    },
+    {
+      "cut": "catalog signals <= 1",
+      "remaining": 1038
+    },
+    {
+      "cut": "not flag_contact_candidate",
+      "remaining": 1022
+    },
+    {
+      "cut": "period agrees with IJspeert 2024 where listed",
+      "remaining": 1015
+    }
+  ],
+  "selected": 1015
+}

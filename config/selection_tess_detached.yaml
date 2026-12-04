@@ -1,0 +1,22 @@
+# Primary TESS search sample. Changing any value requires a new catalog version.
+name: tess_detached
+description: >-
+  Detached TESS binaries from Prsa et al. (2022) with a usable catalog ephemeris,
+  long enough periods for a stable circumbinary zone, and bright enough for
+  sub-ppt residual scatter. Known multiply eclipsing systems and contact-binary
+  candidates are excluded because tertiary eclipses and poor detached-model fits
+  dominate their residuals.
+mission: TESS
+morphology_max: 0.5
+period_min_days: 1.0
+period_max_days: 50.0
+mag_max: 13.0
+max_catalog_signals: 1
+exclude_flags:
+  - flag_multiply_eclipsing
+  - flag_contact_candidate
+# IJspeert periods may be half the orbital period for similar eclipses, so a
+# "half" relation is expected. "double" means the adopted period is likely an alias.
+exclude_period_checks:
+  - double
+  - conflict

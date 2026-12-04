@@ -1,0 +1,52 @@
+{
+  "selection": "tess_detached",
+  "config": "selection_tess_detached.yaml",
+  "config_text": "# Primary TESS search sample. Changing any value requires a new catalog version.\nname: tess_detached\ndescription: >-\n  Detached TESS binaries from Prsa et al. (2022) with a usable catalog ephemeris,\n  long enough periods for a stable circumbinary zone, and bright enough for\n  sub-ppt residual scatter. Known multiply eclipsing systems and contact-binary\n  candidates are excluded because tertiary eclipses and poor detached-model fits\n  dominate their residuals.\nmission: TESS\nmorphology_max: 0.5\nperiod_min_days: 1.0\nperiod_max_days: 50.0\nmag_max: 13.0\nmax_catalog_signals: 1\nexclude_flags:\n  - flag_multiply_eclipsing\n  - flag_contact_candidate\n# IJspeert periods may be half the orbital period for similar eclipses, so a\n# \"half\" relation is expected. \"double\" means the adopted period is likely an alias.\nexclude_period_checks:\n  - double\n  - conflict\n",
+  "cutflow": [
+    {
+      "cut": "input",
+      "remaining": 7441
+    },
+    {
+      "cut": "mission",
+      "remaining": 4578
+    },
+    {
+      "cut": "finite ephemeris",
+      "remaining": 4571
+    },
+    {
+      "cut": "epoch not suspect",
+      "remaining": 4069
+    },
+    {
+      "cut": "morphology <= 0.5",
+      "remaining": 1952
+    },
+    {
+      "cut": "1.0 <= period <= 50.0 d",
+      "remaining": 1852
+    },
+    {
+      "cut": "magnitude <= 13.0",
+      "remaining": 1690
+    },
+    {
+      "cut": "catalog signals <= 1",
+      "remaining": 1688
+    },
+    {
+      "cut": "not flag_multiply_eclipsing",
+      "remaining": 1688
+    },
+    {
+      "cut": "not flag_contact_candidate",
+      "remaining": 1684
+    },
+    {
+      "cut": "period agrees with IJspeert 2024 where listed",
+      "remaining": 1541
+    }
+  ],
+  "selected": 1541
+}

@@ -1,0 +1,186 @@
+{
+  "built_utc": "2026-12-02T12:17:57.239694+00:00",
+  "code_revision": "aabd5f1",
+  "flags": {
+    "flag_contact_candidate": 1175,
+    "flag_multiply_eclipsing": 2,
+    "flag_shi2022_ea": 1023
+  },
+  "period_check_ijspeert2024": {
+    "conflict": 157,
+    "double": 98,
+    "half": 112,
+    "match": 885
+  },
+  "provenance_counts": {
+    "base_source": {
+      "kirk2016": 2863,
+      "prsa2022": 4578
+    },
+    "eccentricity_source": {
+      "graczyk2019": 45,
+      "justesen2021": 323
+    },
+    "ecosw_source": {
+      "justesen2021": 326
+    },
+    "epoch_bjd_source": {
+      "kirk2016": 2863,
+      "prsa2022": 4578
+    },
+    "esinw_source": {
+      "justesen2021": 326
+    },
+    "flux_ratio_source": {
+      "justesen2021": 326
+    },
+    "flux_ratio_v_source": {
+      "graczyk2019": 45
+    },
+    "inclination_deg_source": {
+      "graczyk2019": 45,
+      "justesen2021": 323
+    },
+    "mass_ratio_source": {
+      "graczyk2019": 45,
+      "southworth2015": 53
+    },
+    "omega_deg_source": {
+      "graczyk2019": 45,
+      "justesen2021": 323
+    },
+    "period_days_source": {
+      "kirk2016": 2863,
+      "prsa2022": 4578
+    },
+    "radius_ratio_source": {
+      "graczyk2019": 45,
+      "justesen2021": 323
+    },
+    "radius_sum_over_a_source": {
+      "graczyk2019": 45,
+      "justesen2021": 323
+    },
+    "secondary_phase_source": {
+      "justesen2021": 36,
+      "prsa2022_2g": 2619,
+      "prsa2022_pf": 669
+    }
+  },
+  "rows": 7441,
+  "rows_by_mission": {
+    "Kepler": 2863,
+    "TESS": 4578
+  },
+  "sources": {
+    "ding2024": {
+      "file": "ding2024.tsv",
+      "ident": "J/AJ/167/192/table3",
+      "reference": "Ding et al. 2024, AJ 167, 192",
+      "retrieved_utc": "2026-12-02T12:10:15.214014+00:00",
+      "rows": 1322,
+      "sha256": "0b78f1e1faa2af4c9a9f5be0e979dfeca2ce834276b92a91d14a689302201546",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F167%2F192%2Ftable3&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "graczyk2019": {
+      "file": "graczyk2019.tsv",
+      "ident": "J/ApJ/872/85/sample",
+      "reference": "Graczyk et al. 2019, ApJ 872, 85",
+      "retrieved_utc": "2026-12-02T12:10:11.217265+00:00",
+      "rows": 81,
+      "sha256": "01358d029a6e37d4a1cbb401fa68f2e0a45a5daecd6c3ae2bc8c3dc36ee68697",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJ%2F872%2F85%2Fsample&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "ijspeert2024": {
+      "file": "ijspeert2024.tsv",
+      "ident": "J/A+A/691/A242/obaf-eb1",
+      "reference": "IJspeert et al. 2024, A&A 691, A242",
+      "retrieved_utc": "2026-12-02T12:09:58.753571+00:00",
+      "rows": 69057,
+      "sha256": "0522693278fa5dab351099fdf75dbaf9a3c9e71e8985767531a3ab9921b342e1",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F691%2FA242%2Fobaf-eb1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "justesen2021_t2": {
+      "file": "justesen2021_t2.tsv",
+      "ident": "J/ApJ/912/123/table2",
+      "reference": "Justesen & Albrecht 2021, ApJ 912, 123, table 2",
+      "retrieved_utc": "2026-12-02T12:10:08.056426+00:00",
+      "rows": 748,
+      "sha256": "f7024891bb42ce39cd73bb8c0957c3666e9b23dd71347537bd45af8de2d4891b",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJ%2F912%2F123%2Ftable2&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "justesen2021_t3": {
+      "file": "justesen2021_t3.tsv",
+      "ident": "J/ApJ/912/123/table3",
+      "reference": "Justesen & Albrecht 2021, ApJ 912, 123, table 3",
+      "retrieved_utc": "2026-12-02T12:10:08.974267+00:00",
+      "rows": 349,
+      "sha256": "d39b5b95100c40cf79f444beb08ddb6a8c1461c4628c3ba13bb5712dc95c41ee",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJ%2F912%2F123%2Ftable3&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "kirk2016": {
+      "file": "kirk2016.tsv",
+      "ident": "J/AJ/151/68/catalog",
+      "reference": "Kirk et al. 2016, AJ 151, 68 (Villanova Kepler EB catalog DR3)",
+      "retrieved_utc": "2026-12-02T12:09:07.090107+00:00",
+      "rows": 2876,
+      "sha256": "d9e0ce3ea158b54dfcc2f5cb25c48430c8f92592994045ce9cd48243d049319c",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F151%2F68%2Fcatalog&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "pesta2023": {
+      "file": "pesta2023.tsv",
+      "ident": "J/A+A/672/A176/table1",
+      "reference": "Pesta & Pejcha 2023, A&A 672, A176",
+      "retrieved_utc": "2026-12-02T12:10:16.442409+00:00",
+      "rows": 2172,
+      "sha256": "15224b1cb2fb08634623430a877ac5e5e626aca42e430565bd83091df8a50514",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F672%2FA176%2Ftable1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "prsa2022": {
+      "file": "prsa2022.csv",
+      "ident": "https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv",
+      "reference": "Prsa et al. 2022, ApJS 258, 16 (MAST HLSP tess-ebs v1.0)",
+      "retrieved_utc": "2026-12-02T12:09:01.623582+00:00",
+      "rows": 4584,
+      "sha256": "97e81f6c01716a431379ab6bd37d1182b611a485107110e0eba830f817ba7a8f",
+      "url": "https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv"
+    },
+    "shi2022": {
+      "file": "shi2022.tsv",
+      "ident": "J/ApJS/259/50/table1",
+      "reference": "Shi et al. 2022, ApJS 259, 50",
+      "retrieved_utc": "2026-12-02T12:10:10.351035+00:00",
+      "rows": 1626,
+      "sha256": "9f01a213d2220460a4ee75fa5e2b4c132b4b8acec6009ac62ec87e4964d92b4d",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJS%2F259%2F50%2Ftable1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "southworth2015": {
+      "file": "southworth2015.tsv",
+      "ident": "V/152/debcat",
+      "reference": "Southworth 2015, DEBCat (VizieR V/152)",
+      "retrieved_utc": "2026-12-02T12:10:12.267284+00:00",
+      "rows": 195,
+      "sha256": "25ed4f139156502800cf0f9ea98cf96aeb7c5ab26715c4dd80bfa3d1c3727129",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V%2F152%2Fdebcat&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "zasche2022_double": {
+      "file": "zasche2022_double.tsv",
+      "ident": "J/A+A/664/A96/table1",
+      "reference": "Zasche et al. 2022, A&A 664, A96",
+      "retrieved_utc": "2026-12-02T12:10:12.967651+00:00",
+      "rows": 25,
+      "sha256": "2b99cee6e40eaa49ef6556719f94b5c356daf0b72f929859e2b511229fb025b5",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F664%2FA96%2Ftable1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "zasche2022_quad": {
+      "file": "zasche2022_quad.tsv",
+      "ident": "J/A+A/664/A96/tablea1",
+      "reference": "Zasche et al. 2022, A&A 664, A96",
+      "retrieved_utc": "2026-12-02T12:10:13.816295+00:00",
+      "rows": 116,
+      "sha256": "90e5f1a9cec74df0caa2487ac009e79008ae0367977190182f38ecdcb93a63f9",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F664%2FA96%2Ftablea1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    }
+  },
+  "version": "v20261202"
+}
