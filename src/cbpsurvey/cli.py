@@ -44,11 +44,73 @@ def _run_catalog(args: argparse.Namespace) -> None:
             log.info("Wrote %s", release.write_selection(args.snapshot, config))
 
 
+def _search_parser(sub: argparse._SubParsersAction) -> None:
+    search = sub.add_parser("search", help="Steps 2-3: run and aggregate Quicklook searches")
+    actions = search.add_subparsers(dest="action", required=True)
+
+    run = actions.add_parser("run", help="Search every pending target in a selection")
+    run.add_argument("catalog", type=Path, help="selected_<name>.csv from `cbps catalog select`")
+    run.add_argument("--out", type=Path, required=True, help="Run directory, e.g. runs/tess_v1")
+    run.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    run.add_argument("--workers", type=int, default=1, help="Processes (capped at 50)")
+    run.add_argument("--limit", type=int, help="Search at most this many pending targets")
+    run.add_argument("--target", action="append", help="Search only these targets")
+    run.add_argument("--segments", type=int, nargs="+", help="Restrict sectors or quarters")
+    run.add_argument("--quality-bitmask", default="default")
+    run.add_argument("--overwrite", action="store_true", help="Re-run completed targets")
+    run.add_argument("--retry-failed", action="store_true", help="Re-run failed targets")
+
+    fetch = actions.add_parser("fetch", help="Download light curves before searching")
+    fetch.add_argument("catalog", type=Path)
+    fetch.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
+    fetch.add_argument("--threads", type=int, default=4, help="Archive threads (max 4)")
+
+    agg = actions.add_parser("aggregate", help="Collect events from a run directory")
+    agg.add_argument("run_dir", type=Path)
+
+
+def _run_search(args: argparse.Namespace) -> None:
+    from .search import aggregate, runner
+
+    if args.action == "run":
+        config = runner.RunConfig(
+            catalog=args.catalog,
+            out_dir=args.out,
+            cache_dir=args.cache,
+            quality_bitmask=args.quality_bitmask,
+            segments=tuple(args.segments) if args.segments else None,
+            overwrite=args.overwrite,
+        )
+        records = runner.run_batch(config, args.workers, args.limit, args.target, args.retry_failed)
+        failed = sum(r["status"] != "ok" for r in records)
+        log.info("Searched %d targets, %d failed", len(records), failed)
+    elif args.action == "fetch":
+        import json
+
+        import pandas as pd
+
+        from .search.lightcurves import prefetch
+
+        rows = pd.read_csv(args.catalog, usecols=["target", "mission"], dtype={"target": str})
+        records = prefetch(
+            list(zip(rows.target, rows.mission, strict=True)), args.cache, args.threads
+        )
+        log_path = Path(args.cache) / f"fetch_{Path(args.catalog).stem}.json"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text(json.dumps(records, indent=1))
+        failed = sum(r["status"] != "ok" for r in records)
+        log.info("Fetched %d targets, %d failed; log %s", len(records), failed, log_path)
+    elif args.action == "aggregate":
+        for path in aggregate.write_tables(args.run_dir):
+            log.info("Wrote %s", path)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cbps", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="stage", required=True)
     _catalog_parser(sub)
+    _search_parser(sub)
     return parser
 
 
@@ -60,6 +122,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.stage == "catalog":
             _run_catalog(args)
+        elif args.stage == "search":
+            _run_search(args)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         log.error("%s", exc)
         return 1
