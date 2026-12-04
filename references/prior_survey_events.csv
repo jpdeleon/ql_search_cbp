@@ -1,0 +1,3 @@
+survey,target,t0_bjd,t0_tolerance_days,depth_ppt,sector,note
+Davies2026,TIC 319011894,2458495.8,0.5,2.0,7,"Single candidate event, Davies et al. 2026 MNRAS 548 stag743 Sec. 4.2; epoch approximate (BJD-2457000 ~1495.8); verify against paper"
+Oddo2026,TIC 5012780,2458922.0,1.0,49.0,22,"Planet-sized candidate (TIC 5012780.01), Oddo et al. 2026 arXiv:2610.22625 Sec. IV.2; time system not verified; verify against paper"

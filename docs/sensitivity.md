@@ -31,9 +31,26 @@ A window counts as **covered** when there are at least 3 cadences within 0.15 d 
 The validation sample is 50 targets drawn by a seeded random choice (seed 80081) from `selected_tess_detached.csv`, fixed before any survey event is examined. Each target uses up to four sectors.
 
 - **Injections.** Exposure-integrated trapezoids (20% ingress/egress) are injected into the mission flux **before** binary fitting and flattening. Depths are 1, 2, 4 and 8 ppt, durations 4 and 10 h. Each duration has one center clear of eclipse and one straddling a stellar contact, and the same center is reused across depths. That gives 16 trials per light curve. A **new recovery** is a returned event within half the injected duration of the center, with no trigger at that window in the unmodified control.
-- **Nulls.** Four planet-free realizations per target reuse the observed timestamps, fitted binary and phase-binned eclipse residual. They add robust out-of-eclipse scatter with lag-one correlation that resets at gaps.
+- **Nulls (`two-scale-surrogate-3d`).** Four planet-free realizations per target reuse the observed timestamps, fitted binary and phase-binned eclipse residual. The observed residual slower than 3 d (the search's own biweight window) is kept as is. The faster part is replaced, per chunk, by a phase-randomized surrogate with the same power spectrum. Eclipse windows are filled by interpolation and each chunk is mirror-extended before the FFT, so eclipses and chunk ends do not leak power. Nulls use their own random stream (`NULL_STREAM`).
 
-Injection profile, window selection and nulls follow Quicklook's `scripts/benchmark_circumbinary.py`. The nulls omit complex stellar and instrumental variability, so real systematics are handled in vetting (step 5).
+Injection profile and window selection follow Quicklook's `scripts/benchmark_circumbinary.py`.
+
+### Search settings shared by survey, controls and injections
+
+Two wrappers around Quicklook are applied to every search (`src/cbpsurvey/search/edges.py`, `rednoise.py`) and recorded in each run config:
+
+- **Edge cutoff (`edge_cutoff_days = 0.5`).** Flattened flux within 0.5 d of a segment edge (segments split at gaps > 1.5 d) is blanked, because the biweight is unconstrained there.
+- **Red-noise rule (`red_scale_rule = fail-closed`).** Quicklook's box S/N uses the larger of white and red noise. The red scale needs at least 10 box depths; in short chunks it previously fell back silently to white noise, which let long dips in short chunks reach S/N 40–70. The red scale is now infinite (no detection) when it cannot be measured.
+
+### Null-model history
+
+| Version | Null | Result |
+| --- | --- | --- |
+| v1 | single-scale AR(1) scatter | 0 passing nulls, but too smooth: real residual structure missing |
+| v2 | two-scale, slow part kept with a window shorter than the search's | slow real dips were copied into the nulls; freeze impossible |
+| v3/v4 | two-scale, slow part kept above 3 d, fail-closed red noise, edge cutoff | freeze possible with 0 passing null events |
+
+On TIC 178352046 the v3 surrogate is about 1.5× noisier than the observed residual, so the false-alarm limit is conservative there.
 
 ## Criteria
 
@@ -43,6 +60,36 @@ A candidate event must pass all of the following:
 - ΔBIC versus the systematics model ≥ `delta_bic_min`
 - no overlap with a fitted stellar eclipse
 - no contact-recurrent residual
+- no repetition at a fixed binary phase in another cycle
+- the box does not run into a data gap (`dist_to_gap` ≥ duration/2)
 - optionally, detection in the independent eclipse-masked reduction
 
 The grid covers S/N 7–15, ΔBIC 10–40 and the masked requirement on or off. The frozen choice maximizes recovery of clear-placement injections with **zero passing null events**. Ties go to the stricter criteria. With N null curves and zero passes, the 95% upper limit on false alarms per light curve is 3/N. The full grid is written to `criteria_grid.json` in the injection run.
+
+## Results (validation run `runs/inject_v20261202_v4`)
+
+Frozen criteria (`config/thresholds.yaml`): **S/N ≥ 12, ΔBIC ≥ 40, masked detection not required**, with all four vetoes on.
+
+- 50 targets drawn; 44 searchable (6 have no resolved binary eclipse in the fitted model: TIC 122682776, 177175199, 202134374, 25156751, 364107753, 439366537).
+- 680 scored injection trials (16 with a control trigger at the same window excluded), 176 null curves.
+- **0 null events pass**, so the false-alarm rate is below 3/176 = **0.017 per light curve** (95%).
+- Recovery: 19.5% of clear-placement injections, 0.9% of those straddling a stellar contact, 10.3% overall.
+
+| Depth | 4 h, clear | 10 h, clear | 10 h, at contact |
+| --- | --- | --- | --- |
+| 1 ppt | 0.00 | 0.00 | 0.00 |
+| 2 ppt | 0.09 | 0.05 | 0.00 |
+| 4 ppt | 0.30 | 0.14 | 0.00 |
+| 8 ppt | 0.54 | 0.44 | 0.07 |
+
+The survey is therefore sensitive to single transits deeper than about 4 ppt away from stellar eclipses, roughly Saturn- to Jupiter-sized planets around sunlike binaries, and blind to transits that coincide with stellar eclipses. Adding the gap veto (v3 → v4) changed none of these numbers.
+
+### Known-planet controls (`runs/known_v20261202_v3`, scored with the frozen criteria)
+
+| System | Covered windows | Recovered | Pass frozen criteria | Extra passing events |
+| --- | --- | --- | --- | --- |
+| Kepler-34 | 3 | 3 | 2 | 0 |
+| Kepler-35 | 4 | 2 | 1 | 0 |
+| TOI-1338 | 7 | 2 | 0 | 1 |
+
+Every system is recovered blind. The misses that fail the cut are at S/N 7–12 (TOI-1338 b transits are only a few ppt deep) or have low ΔBIC (Kepler-34, 2455508.33). The extra TOI-1338 event (t0 2460836.861, S/N 13.7, 12 h, 3 ppt) is a smooth dip that the controls cannot rule out.

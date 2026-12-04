@@ -1,0 +1,37 @@
+{
+  "run_config": {
+    "catalog": "catalog/v20261202/selected_tess_detached.csv",
+    "out_dir": "runs/tess_v20261202_v3",
+    "cache_dir": "data/lightcurves",
+    "quality_bitmask": "default",
+    "fluxtype": "pdcsap",
+    "segments": null,
+    "overwrite": false,
+    "edge_cutoff_days": 0.5,
+    "red_scale_rule": "fail-closed",
+    "workers": 50,
+    "code_revision": "3bea7ef",
+    "quicklook": "1.15.1.dev16"
+  },
+  "quicklook": [
+    "1.15.1.dev16"
+  ],
+  "targets_attempted": 1541,
+  "targets_searched": 1344,
+  "failures_by_error": {
+    "No resolved binary eclipse in the fitted model": 191,
+    "FITS target TIC 11799872 differs from TIC 11799874": 1,
+    "cannot reshape array of size 10284 into shape (19385,)": 1,
+    "FITS target TIC 52641430 differs from TIC 52641431": 1,
+    "FITS target TIC 55222619 differs from TIC 55222620": 1,
+    "FITS target TIC 191463077 differs from TIC 601366244": 1,
+    "FITS target TIC 353129911 differs from TIC 664915372": 1
+  },
+  "events_total": 10538,
+  "events_masked_confirmed": 2350,
+  "events_eclipse_overlap": 7925,
+  "events_repeated_phase": 9771,
+  "events_common_time": 5480,
+  "events_clean": 112,
+  "targets_with_clean_events": 77
+}

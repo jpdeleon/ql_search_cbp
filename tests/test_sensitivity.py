@@ -128,7 +128,7 @@ def test_draw_sample_is_seeded(tmp_path):
     assert len(inject.draw_sample(path, 50, 1)) == 20
 
 
-def event(snr=10.0, dbic=30.0, masked=True, overlap=False):
+def event(snr=10.0, dbic=30.0, masked=True, overlap=False, gap=3.0):
     return dict(
         snr=snr,
         delta_bic_systematics=dbic,
@@ -136,6 +136,8 @@ def event(snr=10.0, dbic=30.0, masked=True, overlap=False):
         primary_pass="residual",
         eclipse_overlap=overlap,
         recurrent_contact=False,
+        duration=0.2,
+        dist_to_gap=gap,
     )
 
 
@@ -147,6 +149,26 @@ def test_criteria_passes():
     assert not c.passes(event(masked=False))
     assert not c.passes(event(overlap=True))
     assert thresholds.Criteria(9, 20, False).passes(event(masked=False))
+
+
+def test_criteria_rejects_a_box_that_runs_into_a_data_gap():
+    c = thresholds.Criteria(9, 20, True)
+    assert not c.passes(event(gap=0.05))  # duration 0.2 d: half-box 0.1 d reaches the gap
+    assert c.passes(event(gap=0.15))
+    assert thresholds.Criteria(9, 20, True, exclude_gap_overlap=False).passes(event(gap=0.05))
+    assert "dist_to_gap" in inject.EVENT_KEYS
+
+
+def test_freeze_refuses_results_without_gap_distances(tmp_path):
+    write_injections(tmp_path)
+    for path in (tmp_path / "injections").glob("*.json"):  # failed records have no trials
+        record = json.loads(path.read_text())
+        for trial in record.get("trials", []):
+            for e in trial["matched"]:
+                e.pop("dist_to_gap")
+        path.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="dist_to_gap"):
+        thresholds.freeze(tmp_path, tmp_path / "t.yaml")
 
 
 def write_injections(directory):
