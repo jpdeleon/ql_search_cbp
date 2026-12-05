@@ -121,6 +121,19 @@ def test_run_target_records_failure(tmp_path, monkeypatch):
     assert saved["error"] == "no data"
 
 
+def test_run_target_records_a_timeout(tmp_path, monkeypatch):
+    pytest.importorskip("quicklook.circumbinary")
+    import time
+
+    monkeypatch.setattr(inject, "load_frame", lambda *args: time.sleep(5))
+    config = inject.InjectionConfig(
+        catalog=tmp_path, out_dir=tmp_path, cache_dir=tmp_path, time_limit_s=0.2
+    )
+    assert inject.run_target("TIC 1", "TESS", config)["status"] == "failed"
+    saved = json.loads(inject.result_path(tmp_path, "TIC 1").read_text())
+    assert "time limit" in saved["error"] and saved["elapsed_s"] < 2
+
+
 def test_draw_sample_is_seeded(tmp_path):
     path = tmp_path / "c.csv"
     pd.DataFrame(dict(target=[f"TIC {i}" for i in range(20)], mission="TESS")).to_csv(path)

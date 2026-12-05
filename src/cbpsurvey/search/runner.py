@@ -19,7 +19,7 @@ import pandas as pd
 from ..catalog.release import code_revision
 from .edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from .lightcurves import fetch_lightcurves, safe_name
-from .pool import MAX_WORKERS, clamp_workers, run_parallel
+from .pool import MAX_WORKERS, clamp_workers, run_parallel, time_limit
 from .rednoise import RED_SCALE_RULE
 
 log = logging.getLogger(__name__)
@@ -38,6 +38,8 @@ class RunConfig:
     overwrite: bool = False
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS
     red_scale_rule: str = RED_SCALE_RULE
+    # Wall-clock limit per target (s); a target that runs longer is recorded as failed.
+    time_limit_s: float | None = None
 
 
 def status_path(out_dir: Path, target: str) -> Path:
@@ -100,7 +102,9 @@ def run_one(target: str, mission: str, config: RunConfig) -> dict:
     start = time.monotonic()
     record = dict(target=target, mission=mission, quicklook=quicklook_version())
     try:
-        record.update(status="ok", **search_target(target, mission, config))
+        with time_limit(config.time_limit_s):
+            result = search_target(target, mission, config)
+        record.update(status="ok", **result)
     except Exception as exc:  # noqa: BLE001 - every failure must be counted per target
         record.update(
             status="failed",

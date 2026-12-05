@@ -32,6 +32,15 @@ def _catalog_parser(sub: argparse._SubParsersAction) -> None:
     select.add_argument("snapshot", type=Path, help="Snapshot directory, e.g. catalog/v20261202")
     select.add_argument("--config", type=Path, action="append", required=True)
 
+    young = actions.add_parser("young", help="EB-like members of young clusters from a TLS gallery")
+    young.add_argument("gallery", type=Path, help="Quicklook TLS gallery, e.g. .../Perren2023")
+    young.add_argument("--ucc", type=Path, required=True, help="UCC_cat.csv (cluster ages)")
+    young.add_argument("--members", type=Path, required=True, help="UCC_members.parquet")
+    young.add_argument("--eb-catalog", type=Path, required=True, help="eb_catalog.csv.gz")
+    young.add_argument("--out", type=Path, required=True)
+    young.add_argument("--max-age-myr", type=float, default=500.0)
+    young.add_argument("--workers", type=int, default=4)
+
 
 def _run_catalog(args: argparse.Namespace) -> None:
     from .catalog import fetch, release
@@ -46,6 +55,19 @@ def _run_catalog(args: argparse.Namespace) -> None:
     elif args.action == "select":
         for config in args.config:
             log.info("Wrote %s", release.write_selection(args.snapshot, config))
+    elif args.action == "young":
+        from .catalog.young import write_young_selection
+
+        path = write_young_selection(
+            args.gallery,
+            args.ucc,
+            args.members,
+            args.eb_catalog,
+            args.out,
+            args.max_age_myr,
+            workers=min(args.workers, 8),
+        )
+        log.info("Wrote %s", path)
 
 
 def _search_parser(sub: argparse._SubParsersAction) -> None:
@@ -64,14 +86,34 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument("--overwrite", action="store_true", help="Re-run completed targets")
     run.add_argument("--retry-failed", action="store_true", help="Re-run failed targets")
     run.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
+    run.add_argument(
+        "--time-limit-min", type=float, help="Record a target as failed after this many minutes"
+    )
 
     fetch = actions.add_parser("fetch", help="Download light curves before searching")
     fetch.add_argument("catalog", type=Path)
     fetch.add_argument("--cache", type=Path, default=Path("data/lightcurves"))
     fetch.add_argument("--threads", type=int, default=4, help="Archive threads (max 4)")
 
+    stage = actions.add_parser(
+        "stage-gallery", help="Stage TGLC light curves from a Quicklook TLS gallery (no archive)"
+    )
+    stage.add_argument("catalog", type=Path, help="Selection whose targets to stage")
+    stage.add_argument("--gallery", type=Path, required=True, help="Gallery root directory")
+    stage.add_argument("--summary", type=Path, required=True, help="gallery_tls_summary.csv.gz")
+    stage.add_argument("--cache", type=Path, required=True, help="Separate cache directory")
+    stage.add_argument("--target", action="append", help="Stage only these targets")
+
     agg = actions.add_parser("aggregate", help="Collect events from a run directory")
     agg.add_argument("run_dir", type=Path)
+
+
+def minutes_to_seconds(minutes: float | None) -> float | None:
+    if minutes is None:
+        return None
+    if minutes <= 0:
+        raise ValueError("time limit must be positive")
+    return 60.0 * minutes
 
 
 def _run_search(args: argparse.Namespace) -> None:
@@ -86,6 +128,7 @@ def _run_search(args: argparse.Namespace) -> None:
             segments=tuple(args.segments) if args.segments else None,
             overwrite=args.overwrite,
             edge_cutoff_days=args.edge_cutoff,
+            time_limit_s=minutes_to_seconds(args.time_limit_min),
         )
         records = runner.run_batch(config, args.workers, args.limit, args.target, args.retry_failed)
         failed = sum(r["status"] != "ok" for r in records)
@@ -106,6 +149,22 @@ def _run_search(args: argparse.Namespace) -> None:
         log_path.write_text(json.dumps(records, indent=1))
         failed = sum(r["status"] != "ok" for r in records)
         log.info("Fetched %d targets, %d failed; log %s", len(records), failed, log_path)
+    elif args.action == "stage-gallery":
+        import json
+
+        import pandas as pd
+
+        from .search import gallery
+
+        rows = pd.read_csv(args.catalog, usecols=["target"], dtype={"target": str})
+        targets = args.target or rows.target.tolist()
+        summary = pd.read_csv(args.summary, dtype={"ticid": str}, low_memory=False)
+        records = gallery.stage(targets, summary, args.gallery, args.cache)
+        log_path = Path(args.cache) / f"stage_{Path(args.catalog).stem}.json"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text(json.dumps(records, indent=1))
+        failed = sum(r["status"] != "ok" for r in records)
+        log.info("Staged %d targets, %d failed; log %s", len(records), failed, log_path)
     elif args.action == "aggregate":
         for path in aggregate.write_tables(args.run_dir):
             log.info("Wrote %s", path)
@@ -139,6 +198,9 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     inj.add_argument("--seed", type=int, default=80081)
     inj.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
     inj.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
+    inj.add_argument(
+        "--time-limit-min", type=float, help="Record a target as failed after this many minutes"
+    )
 
     renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
     renull.add_argument("run_dir", type=Path)
@@ -164,7 +226,14 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
             log.info("Wrote %s", path)
     elif args.action == "inject":
         commands.run_injections(
-            args.catalog, args.out, args.cache, args.size, args.workers, args.seed, args.edge_cutoff
+            args.catalog,
+            args.out,
+            args.cache,
+            args.size,
+            args.workers,
+            args.seed,
+            args.edge_cutoff,
+            minutes_to_seconds(args.time_limit_min),
         )
     elif args.action == "renull":
         records = commands.rerun_nulls(args.run_dir, args.workers)
