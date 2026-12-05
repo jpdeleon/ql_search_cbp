@@ -20,6 +20,10 @@ cbps = "cbpsurvey.cli:main"
 search = [
     "quicklook-package[precession]",
 ]
+young = [
+    "h5py>=3.8",
+    "pyarrow>=14",
+]
 
 [dependency-groups]
 dev = [

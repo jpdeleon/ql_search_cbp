@@ -170,3 +170,44 @@ def test_init_worker_sets_niceness_to_exactly_18(monkeypatch):
     assert current["nice"] == pool.NICENESS == 18
     pool.init_worker()  # already at 18: unchanged
     assert current["nice"] == 18
+
+
+def test_time_limit_interrupts_a_slow_block():
+    import time
+
+    from cbpsurvey.search import pool
+
+    with pytest.raises(pool.TimeLimitExceeded, match="0.2"), pool.time_limit(0.2):
+        time.sleep(5)
+    with pool.time_limit(None):  # no limit: block runs to completion
+        time.sleep(0.01)
+
+
+def test_run_one_records_a_timeout_as_failure(tmp_path, catalog, monkeypatch):
+    import time
+
+    monkeypatch.setattr(runner, "search_target", lambda t, m, c: time.sleep(5))
+    record = runner.run_one("TIC 1", "TESS", config(tmp_path, catalog, time_limit_s=0.2))
+    assert record["status"] == "failed" and record["error_type"] == "TimeLimitExceeded"
+    assert record["elapsed_s"] < 2
+
+
+def test_cli_search_run_passes_time_limit(tmp_path, catalog, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        runner, "search_target", lambda t, m, c: seen.update(limit=c.time_limit_s) or {}
+    )
+    out = tmp_path / "run"
+    args = [
+        "search",
+        "run",
+        str(catalog),
+        "--out",
+        str(out),
+        "--limit",
+        "1",
+        "--time-limit-min",
+        "30",
+    ]
+    assert cli.main(args) == 0
+    assert seen["limit"] == 1800

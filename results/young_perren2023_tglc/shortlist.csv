@@ -1,0 +1,1 @@
+rank,priority,score,target,tic,kic,ra_deg,dec_deg,mag,event_id,t0,t0_err,depth,depth_err,duration,duration_err,snr,delta_bic_systematics,binary_period_days,binary_phase,segment,masked_confirmed,depth_ratio_masked,centroid_sigma,crowdsap,distinct_conjunctions,period_min_days,period_max_days,orbit_hypothesis_periods,novelty,novelty_notes,vetting_notes,figures

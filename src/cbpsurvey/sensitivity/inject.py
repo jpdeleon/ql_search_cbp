@@ -24,6 +24,7 @@ import pandas as pd
 
 from ..search.edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from ..search.lightcurves import fetch_lightcurves, safe_name
+from ..search.pool import time_limit
 from ..search.rednoise import RED_SCALE_RULE
 
 EVENT_KEYS = (
@@ -68,6 +69,8 @@ class InjectionConfig:
     max_segments: int | None = 4
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS
     red_scale_rule: str = RED_SCALE_RULE
+    # Wall-clock limit per target (s); a target that runs longer is recorded as failed.
+    time_limit_s: float | None = None
 
 
 def eligible_centers(time, eclipse, duration, exposure, at_edge):
@@ -333,8 +336,10 @@ def run_target(target: str, mission: str, config: InjectionConfig) -> dict:
     start = clock.monotonic()
     record = dict(target=target, mission=mission, config=asdict(config))
     try:
-        prior, frame, sources = load_frame(target, mission, config)
-        record.update(status="ok", **run_trials(target, prior, frame, sources, config, search))
+        with time_limit(config.time_limit_s):
+            prior, frame, sources = load_frame(target, mission, config)
+            result = run_trials(target, prior, frame, sources, config, search)
+        record.update(status="ok", **result)
     except Exception as exc:  # noqa: BLE001 - failures are counted per target
         record.update(status="failed", error=str(exc)[:500], traceback=traceback.format_exc(4))
     record["elapsed_s"] = round(clock.monotonic() - start, 1)

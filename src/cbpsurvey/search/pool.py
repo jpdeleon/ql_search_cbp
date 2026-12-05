@@ -11,8 +11,11 @@ from __future__ import annotations
 import logging
 import multiprocessing
 import os
-from collections.abc import Callable, Sequence
+import signal
+import threading
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import contextmanager
 
 from .. import THREAD_ENV
 
@@ -28,6 +31,34 @@ WORKER_MEMORY_GB = 1.0
 MEMORY_FRACTION = 0.5
 # Workers run at exactly this niceness (AGENTS.md).
 NICENESS = 18
+
+
+class TimeLimitExceeded(TimeoutError):
+    """A target ran past its wall-clock limit; recorded as a failure, never retried silently."""
+
+
+@contextmanager
+def time_limit(seconds: float | None) -> Iterator[None]:
+    """Raise TimeLimitExceeded if the block runs longer than ``seconds``.
+
+    Uses SIGALRM, so it only works in a process's main thread (true for pool
+    workers and serial runs). Elsewhere, or with ``seconds=None``, no limit.
+    A long C call is interrupted only once it returns to Python.
+    """
+    if seconds is None or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def expire(signum, frame):
+        raise TimeLimitExceeded(f"exceeded the {seconds:g} s time limit")
+
+    previous = signal.signal(signal.SIGALRM, expire)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def available_memory_gb() -> float:

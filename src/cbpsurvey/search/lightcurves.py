@@ -39,6 +39,10 @@ TESS_PRODUCTS = (
 )
 KEPLER_PRODUCTS = (Product("Kepler", "Kepler", 1800, "quarter"),)
 PRODUCTS = {"TESS": TESS_PRODUCTS, "Kepler": KEPLER_PRODUCTS}
+# Staged locally (never searched on the archive): TGLC light curves taken from
+# a Quicklook TLS gallery, converted to the SPOC column layout (``search.gallery``).
+GALLERY_TGLC = Product("TGLC-gallery", "TESS", None, "sector")
+CACHE_ONLY_PRODUCTS = {"TESS": (GALLERY_TGLC,), "Kepler": ()}
 
 
 def safe_name(target: str) -> str:
@@ -120,7 +124,8 @@ def cached_lightcurves(
     if not path.exists():
         return None
     manifest = json.loads(path.read_text())
-    product = next((p for p in PRODUCTS[mission] if p.author == manifest["product"]), None)
+    known = PRODUCTS[mission] + CACHE_ONLY_PRODUCTS.get(mission, ())
+    product = next((p for p in known if p.author == manifest["product"]), None)
     files = [
         (path.parent / f["name"], f["segment"])
         for f in manifest["files"]

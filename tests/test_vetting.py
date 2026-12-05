@@ -269,6 +269,19 @@ def test_build_shortlist_end_to_end(tmp_path):
     assert json.loads((tmp_path / "out" / "shortlist.json").read_text())[0]["rank"] == 1
 
 
+def test_build_shortlist_handles_a_run_without_events(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "events.csv").write_text("\n")  # aggregate writes no header when nothing was found
+    catalog = pd.DataFrame(dict(target=["TIC 1"], tic=[1], mission=["TESS"]))
+    summary = shortlist.build_shortlist(
+        run, Criteria(9, 20, True), catalog, refs(), tmp_path / "cache", tmp_path / "out"
+    )
+    assert summary["shortlist"] == 0
+    assert summary["funnel"][0] == {"step": "all events", "remaining": 0, "rejected": 0}
+    assert pd.read_csv(tmp_path / "out" / "shortlist.csv").empty
+
+
 def test_cli_vet_shortlist(tmp_path, monkeypatch):
     run = write_run(tmp_path)
     catalog = tmp_path / "c.csv"

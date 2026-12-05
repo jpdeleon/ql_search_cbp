@@ -1,0 +1,42 @@
+{
+  "built_utc": "2026-12-05T08:21:36+00:00",
+  "code_revision": "0cb3138",
+  "gallery": "/ut2/jerome/github/research/project/tql-gallery/gallery/Perren2023",
+  "ucc_catalog": "/ut2/jerome/github/research/project/wakai/data/Perren2023/UCC_cat.csv",
+  "eb_catalog": "catalog/v20261202/eb_catalog.csv.gz",
+  "max_age_myr": 500.0,
+  "tls_files": 22453,
+  "tls_errors": 0,
+  "unmatched_clusters": [
+    "cmg109",
+    "xdocc7"
+  ],
+  "targets": 178,
+  "by_flag": {
+    "sel_deep": 162,
+    "sel_oddeven": 9,
+    "sel_simbad": 11,
+    "sel_catalog": 8
+  },
+  "by_ephemeris_rule": {
+    "quicklook_alias": 152,
+    "tls_double": 18,
+    "catalog": 8
+  },
+  "criteria": {
+    "deep": {
+      "sde_min": 10.0,
+      "snr_min": 10.0,
+      "depth_ppt_min": 10.0,
+      "min_transits": 2
+    },
+    "oddeven": {
+      "sde_min": 9.0,
+      "sigma_min": 5.0,
+      "depth_ppt_min": 3.0,
+      "min_transits": 3
+    },
+    "simbad": "EclBin|Eclipsing",
+    "double_period_sigma_min": 3.0
+  }
+}

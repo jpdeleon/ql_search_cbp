@@ -12,4 +12,5 @@ build/
 # Raw archive downloads and light curves are cached locally, never committed.
 data/raw/
 data/lightcurves/
+data/lightcurves_gallery/
 runs/

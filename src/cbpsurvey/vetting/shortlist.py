@@ -73,6 +73,33 @@ SHORTLIST_COLUMNS = (
 )
 
 
+# Event columns the rejection funnel and ranking read.
+EVENT_COLUMNS = (
+    "target",
+    "event_id",
+    "t0",
+    "duration",
+    "depth",
+    "snr",
+    "delta_bic_systematics",
+    "dist_to_gap",
+    "eclipse_overlap",
+    "recurrent_contact",
+    "repeated_phase",
+    "common_time",
+    "masked_confirmed",
+    "binary_period_days",
+)
+
+
+def read_events(path: Path) -> pd.DataFrame:
+    """Events table; a run with no events at all has no header and gives an empty table."""
+    try:
+        return pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=list(EVENT_COLUMNS))
+
+
 def funnel(events: pd.DataFrame, criteria: Criteria) -> tuple[pd.DataFrame, list[dict]]:
     """Return surviving events and the ordered rejection counts."""
     steps = [
@@ -298,7 +325,7 @@ def build_shortlist(
     out_dir: Path,
 ) -> dict:
     run_dir, out_dir = Path(run_dir), Path(out_dir)
-    events = pd.read_csv(run_dir / "events.csv")
+    events = read_events(run_dir / "events.csv")
     survivors, counts = funnel(events, criteria)
     hosts = catalog.set_index("target")
     rows = []
