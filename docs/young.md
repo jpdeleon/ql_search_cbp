@@ -99,7 +99,7 @@ Sub-threshold SPOC events that pass every veto except S/N, inspected by eye:
 
 | Sample | Light curves | Trials | Null curves (passing) | False alarms per curve (95%) |
 | --- | ---: | ---: | ---: | ---: |
-| SPOC / TESS-SPOC, searched in < 15 min | 39 of 41 (2 failed) | 532 | 156 (0) | < 0.019 |
+| SPOC / TESS-SPOC | 50 of 57 (3 failed, 4 timed out) | 676 | 200 (0) | < 0.015 |
 | Gallery TGLC | 21 | 260 | 68 (0) | < 0.044 |
 
 Recovery of clear-placement single transits at the frozen criteria (survey validation sample in parentheses):
@@ -107,15 +107,16 @@ Recovery of clear-placement single transits at the frozen criteria (survey valid
 | Depth | 4 h, SPOC | 10 h, SPOC | 4 h / 10 h, TGLC |
 | --- | ---: | ---: | ---: |
 | 1 ppt | 0% (0%) | 0% (0%) | 0% |
-| 2 ppt | 3% (9%) | 5% (5%) | 0% |
-| 4 ppt | 11% (30%) | 10% (14%) | 0% |
-| 8 ppt | 17% (54%) | 15% (44%) | 0% |
+| 2 ppt | 2% (9%) | 4% (5%) | 0% |
+| 4 ppt | 9% (30%) | 8% (14%) | 0% |
+| 8 ppt | 14% (54%) | 12% (44%) | 0% |
 
-- **SPOC.** On young EBs, recovery is about a third of the survey's at 4–8 ppt. Loosening the criteria does not change this. Even the loosest zero-false-alarm grid point (S/N ≥ 7, ΔBIC ≥ 10, masked required) recovers only 20% (4 h) and 25% (10 h) at 8 ppt. The loss therefore comes from stellar variability, detrending and the binary-phase vetoes, not from the thresholds. Under those loose criteria only TIC 118681038 #2 and #3 would pass, and their 88–126 ppt depths make them stellar.
+- **SPOC.** On young EBs, recovery is about a quarter to a third of the survey's at 4–8 ppt. Loosening the criteria does not change this. Even the loosest zero-false-alarm grid point (S/N ≥ 7, ΔBIC ≥ 10, masked required) recovers only 16% (4 h) and 23% (10 h) at 8 ppt. The loss therefore comes from stellar variability, detrending and the binary-phase vetoes, not from the thresholds. Under those loose criteria only TIC 118681038 #2 and #3 would pass, and their 88–126 ppt depths make them stellar.
 - **TGLC.** None of the injections is recovered at any grid point. The search of the gallery TGLC light curves has no sensitivity to transits of 8 ppt or shallower, so their zero events place no constraint on such planets.
-- The SPOC injection sample leaves out the 15 slowest (longest-baseline) searched targets, about 2 h per trial set each, so it is biased toward short baselines.
+- **Long baselines.** The 11 slowest targets that completed (`runs/inject_young_spoc_slow`; 2–4 years over 3–4 sectors, most with P < 2 d) recover none of their injections at the frozen criteria, and at most 2% at any zero-false-alarm grid point. Their events are removed by the vetoes or fall below threshold. Sensitivity therefore drops further for multi-year light curves.
+- **Coverage of the SPOC sample.** Injections were attempted on 57 of the 60 searched SPOC targets. Three failed because one trial's binary fit did not converge, which discards the whole target (TIC 125755011, 245907051, 366178112). Four exceeded the 12 h per-target limit (TIC 213104008, 311129744, 385458269, 454291408, `runs/inject_young_spoc_slowest`). TIC 467342418 and the two per-sector targets were not injected. The excluded targets are the longest-baseline ones, so the SPOC figures above are, if anything, optimistic.
 
-**What the null result means.** Among the 60 SPOC-searched young EBs, a giant planet giving an 8 ppt single transit would be recovered about 15–17% of the time when it does not overlap an eclipse. Smaller planets would essentially never be recovered. The lack of candidates therefore rules out only a high occurrence of transiting circumbinary giants in this sample. It says nothing about Neptune-size or smaller planets, nor about any planet around the TGLC-only targets.
+**What the null result means.** Among the 60 SPOC-searched young EBs, a giant planet giving an 8 ppt single transit would be recovered about 12–14% of the time when it does not overlap an eclipse. Smaller planets would essentially never be recovered. The lack of candidates therefore rules out only a high occurrence of transiting circumbinary giants in this sample. It says nothing about Neptune-size or smaller planets, nor about any planet around the TGLC-only targets.
 
 ## Limitations
 
