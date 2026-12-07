@@ -383,3 +383,118 @@ def test_apply_vetting_rejects_misclassified_planet_hosts_first():
     assert counts[0]["rejected"] == 3
     reasons = rejected.set_index("event_id").vetting_status
     assert reasons["TIC C#1"].startswith("binary period matches TOI 4.01")
+
+
+def all_events(rows):
+    """Events table as aggregate writes it (all S/N, before the funnel)."""
+    base = dict(eclipse_overlap=False, depth=4e-3, duration=0.17, snr=15.0)
+    return pd.DataFrame([dict(base, **row) for row in rows])
+
+
+ECLIPSE = shortlist.ModelEclipse(depth=0.065, duration=0.2)
+
+
+def test_eclipse_like_event_flags_an_eclipse_left_in_the_residuals():
+    events = all_events(
+        [
+            dict(event_id="TIC E#1", t0=5.0, depth=0.069),  # left in the residuals
+            dict(event_id="TIC E#2", t0=9.0, depth=0.019, eclipse_overlap=True),
+            dict(event_id="TIC E#3", t0=20.0, depth=0.0044),
+        ]
+    )
+    reason = shortlist.eclipse_like_event(events, ECLIPSE)
+    assert "TIC E#1" in reason and "69 ppt" in reason and "65 ppt" in reason
+    assert shortlist.eclipse_like_event(events.iloc[1:], ECLIPSE) is None
+    assert shortlist.eclipse_like_event(events, shortlist.ModelEclipse(np.nan, np.nan)) is None
+
+
+def test_eclipse_like_event_needs_an_eclipse_duration():
+    # A deep dip much longer than the eclipse is not the binary's eclipse.
+    long_dip = all_events([dict(event_id="TIC E#1", t0=5.0, depth=0.069, duration=1.5)])
+    assert shortlist.eclipse_like_event(long_dip, ECLIPSE) is None
+
+
+def test_apply_vetting_rejects_events_on_a_target_whose_model_misses_an_eclipse():
+    rows = vetting_rows()
+    extra = [
+        dict(rows.iloc[-1], target="TIC E", event_id="TIC E#3", t0=20.0, depth=4.4e-3),
+        # A lone candidate shaped like its own binary's eclipse: the eclipse at
+        # a wrong ephemeris (TIC 192111972, TIC 117516791).
+        dict(rows.iloc[-1], target="TIC G", event_id="TIC G#1", t0=50.0, depth=0.016),
+    ]
+    rows = pd.concat([rows, pd.DataFrame(extra)], ignore_index=True)
+    events = all_events(
+        [
+            dict(target="TIC E", event_id="TIC E#1", t0=5.0, depth=0.069),
+            dict(target="TIC E", event_id="TIC E#3", t0=20.0, depth=4.4e-3),
+            dict(target="TIC G", event_id="TIC G#1", t0=50.0, depth=0.016, duration=0.1),
+            dict(target="TIC D", event_id="TIC D#1", t0=40.0),
+        ]
+    )
+    eclipses = {
+        "TIC E": ECLIPSE,
+        "TIC G": shortlist.ModelEclipse(depth=0.020, duration=0.12),
+        "TIC D": shortlist.ModelEclipse(depth=0.2, duration=0.2),
+    }
+    kept, _, rejected, counts = shortlist.apply_vetting(rows, events=events, eclipses=eclipses)
+    assert list(kept.event_id) == ["TIC D#1"]
+    reasons = rejected.set_index("event_id").vetting_status
+    assert reasons["TIC E#3"].startswith("binary model misses an eclipse")
+    assert reasons["TIC G#1"].startswith("binary model misses an eclipse")
+    steps = {c["step"]: c["rejected"] for c in counts}
+    assert steps["binary model misses an eclipse"] == 2
+
+
+def test_periodicity_check_counts_sub_threshold_events_of_similar_depth():
+    # Two 4.4 ppt candidates 1426 d apart plus a 4.5 ppt event below the S/N
+    # cut: a secondary eclipse at P = 16.981 d (TIC 191965113 at a wrong P).
+    period = 16.981
+    rows = vetting_rows().iloc[[2]]  # TIC D#1, kept on its own
+    cands = pd.DataFrame(
+        [
+            dict(rows.iloc[0], target="TIC F", event_id="TIC F#4", t0=17.0),
+            dict(rows.iloc[0], target="TIC F", event_id="TIC F#5", t0=17.0 + 84 * period),
+        ]
+    ).assign(period_min_days=62.5, depth=4.4e-3)
+    rows = pd.concat([rows, cands], ignore_index=True)
+    events = all_events(
+        [
+            dict(target="TIC F", event_id="TIC F#4", t0=17.0, depth=4.4e-3),
+            dict(target="TIC F", event_id="TIC F#5", t0=17.0 + 84 * period, depth=4.4e-3),
+            dict(target="TIC F", event_id="TIC F#6", t0=17.0 - period, depth=4.5e-3, snr=11.9),
+            dict(target="TIC F", event_id="TIC F#9", t0=30.0, depth=0.04),  # not similar
+            dict(target="TIC F", event_id="TIC F#8", t0=11.1, eclipse_overlap=True),
+        ]
+    )
+    kept, _, rejected, _ = shortlist.apply_vetting(rows, events=events)
+    assert list(kept.event_id) == ["TIC D#1"]
+    reasons = rejected.set_index("event_id").vetting_status
+    assert reasons["TIC F#4"].startswith("strictly periodic at 16.98")
+    # Without the full event list the two candidates alone are not a train.
+    kept, _, _, _ = shortlist.apply_vetting(rows)
+    assert set(kept.event_id) == {"TIC D#1", "TIC F#4", "TIC F#5"}
+
+
+def test_model_eclipse_reads_depth_and_duration_from_the_archive(tmp_path):
+    archive = tmp_path / "a.zip"
+    model = "time,binary_model\n" + "".join(
+        f"{t:.2f},{v}\n"
+        for t, v in [
+            (0.9, float("nan")),  # archived models can hold NaN cadences
+            (1.0, 1.0),
+            (1.1, 0.99),
+            (1.2, 0.935),
+            (1.3, 0.99),
+            (1.4, 1.0),
+            (5.0, 0.995),
+        ]
+    )
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("lightcurve.csv", model)
+    eclipse = shortlist.model_eclipse(archive)
+    assert eclipse.depth == pytest.approx(0.065)
+    assert eclipse.duration == pytest.approx(0.2)  # first to last in-eclipse cadence
+    with zipfile.ZipFile(tmp_path / "b.zip", "w") as zf:
+        zf.writestr("search.json", "{}")
+    assert np.isnan(shortlist.model_eclipse(tmp_path / "b.zip").depth)
+    assert np.isnan(shortlist.model_eclipse(tmp_path / "missing.zip").depth)

@@ -64,22 +64,25 @@
       "rejected": 18
     },
     {
+      "step": "binary model misses an eclipse",
+      "remaining": 2,
+      "rejected": 10
+    },
+    {
       "step": "strictly periodic below the stability limit",
-      "remaining": 8,
-      "rejected": 4
+      "remaining": 2,
+      "rejected": 0
     },
     {
       "step": "deeper than 30 ppt (to tertiary-eclipse list)",
-      "remaining": 5,
-      "rejected": 3
+      "remaining": 0,
+      "rejected": 2
     }
   ],
-  "vetting_rejected": 25,
-  "tertiary_candidates": 3,
-  "shortlist": 5,
-  "shortlist_by_priority": {
-    "high": 5
-  },
+  "vetting_rejected": 31,
+  "tertiary_candidates": 2,
+  "shortlist": 0,
+  "shortlist_by_priority": {},
   "reference_tables": {
     "exofop_ctoi": {
       "file": "exofop_ctoi.csv",
