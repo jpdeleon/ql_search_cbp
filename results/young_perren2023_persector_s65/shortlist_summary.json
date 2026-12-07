@@ -64,6 +64,11 @@
       "rejected": 0
     },
     {
+      "step": "binary model misses an eclipse",
+      "remaining": 0,
+      "rejected": 0
+    },
+    {
       "step": "strictly periodic below the stability limit",
       "remaining": 0,
       "rejected": 0
