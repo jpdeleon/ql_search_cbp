@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -36,6 +37,17 @@ PLANET_PERIOD_RATIOS = (0.5, 1.0, 2.0)
 PLANET_DISPOSITIONS = ("CP", "KP")
 # Events closer than this (or two durations) belong to one conjunction.
 CONJUNCTION_MERGE_DAYS = 1.0
+# A dip outside the fitted eclipses that is at least this fraction of the
+# model's deepest eclipse, with a duration in ECLIPSE_DURATION_RATIO of it, is
+# the binary's own eclipse left unmodeled (a wrong period, epoch or
+# eccentricity): every event on that target is suspect, the dip itself included.
+UNMODELED_ECLIPSE_FRACTION = 0.5
+ECLIPSE_DURATION_RATIO = (1 / 3, 3.0)
+# In-eclipse model cadences further apart than this belong to different eclipses.
+ECLIPSE_GROUP_GAP_DAYS = 0.3
+# Sub-threshold events within this depth ratio of a candidate join its
+# strict-periodicity test (a secondary eclipse left by a wrong binary period).
+SIMILAR_DEPTH_RANGE = (0.5, 2.0)
 SHORTLIST_COLUMNS = (
     "rank",
     "priority",
@@ -212,6 +224,50 @@ def strict_period(times: np.ndarray, period_min: float, duration: float) -> floa
     return float(trial[best]) if worst[best] < PERIOD_TOLERANCE_DAYS else None
 
 
+class ModelEclipse(NamedTuple):
+    """Depth and first-to-last-contact duration (days) of the model's deepest eclipse."""
+
+    depth: float
+    duration: float
+
+
+def eclipse_like_event(events: pd.DataFrame, eclipse: ModelEclipse) -> str | None:
+    """Reason if an event outside the fitted eclipses looks like the binary's eclipse.
+
+    ``events`` are all of one target's events at any S/N, so a candidate can be
+    its own evidence: a dip as deep and as long as the binary's eclipse, where
+    the model predicts none, is that eclipse at a wrong ephemeris.
+    """
+    depth, duration = eclipse
+    if events.empty or not (np.isfinite(depth) and depth > 0 and np.isfinite(duration)):
+        return None
+    outside = events[~events.eclipse_overlap.astype(bool)]
+    ratio = outside.duration / duration
+    like = outside[
+        (outside.depth >= UNMODELED_ECLIPSE_FRACTION * depth)
+        & ratio.between(*ECLIPSE_DURATION_RATIO)
+    ]
+    if like.empty:
+        return None
+    worst = like.loc[like.depth.idxmax()]
+    return (
+        f"binary model misses an eclipse: {worst.event_id} is {worst.depth * 1e3:.0f} ppt, "
+        f"{worst.duration * 24:.1f} h outside the fitted eclipses "
+        f"(model eclipse {depth * 1e3:.0f} ppt, {duration * 24:.1f} h)"
+    )
+
+
+def periodicity_times(group: pd.DataFrame, events: pd.DataFrame | None) -> np.ndarray:
+    """Candidate times plus the target's other out-of-eclipse events of similar depth."""
+    times = group.t0.to_numpy(dtype=float)
+    if events is None or events.empty:
+        return times
+    target = events[(events.target == group.target.iloc[0]) & ~events.eclipse_overlap.astype(bool)]
+    ratio = target.depth / float(group.depth.median())
+    similar = target[ratio.between(*SIMILAR_DEPTH_RANGE)]
+    return np.unique(np.r_[times, similar.t0.to_numpy(dtype=float)])
+
+
 def planet_host_period(tic, binary_period: float, toi: pd.DataFrame | None) -> str | None:
     """Label of a TOI on ``tic`` whose period explains the catalog's binary period."""
     if toi is None or tic is None or pd.isna(tic) or not np.isfinite(binary_period):
@@ -229,7 +285,10 @@ def planet_host_period(tic, binary_period: float, toi: pd.DataFrame | None) -> s
 
 
 def apply_vetting(
-    table: pd.DataFrame, toi: pd.DataFrame | None = None
+    table: pd.DataFrame,
+    toi: pd.DataFrame | None = None,
+    events: pd.DataFrame | None = None,
+    eclipses: dict[str, ModelEclipse] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
     """Split vetted candidates into (kept, tertiary-eclipse list, rejected, counts).
 
@@ -237,9 +296,15 @@ def apply_vetting(
     1. the catalog binary period is a known planet's transit period (a planet
        host misclassified as an eclipsing binary);
     2. an in-transit centroid shift above 3 sigma (off-target source);
-    3. a strictly periodic event train below the stability limit (background
-       eclipsing binary);
-    4. a depth above MAX_PLANET_DEPTH (possible stellar eclipse, kept in its
+    3. the binary model misses an eclipse: an event on the target, at any S/N
+       and including the candidate itself, lies outside the fitted eclipses
+       with the depth and duration of the model's eclipse (needs ``events``
+       and ``eclipses``);
+    4. a strictly periodic event train below the stability limit (background
+       eclipsing binary, or a secondary eclipse at a wrong binary period).
+       The train includes the target's sub-threshold events of similar depth
+       when ``events`` (all events, before the funnel) is given;
+    5. a depth above MAX_PLANET_DEPTH (possible stellar eclipse, kept in its
        own list).
     Missing centroid coverage is not a rejection.
     """
@@ -275,10 +340,20 @@ def apply_vetting(
         centroid,
         sigma.map(lambda v: f"centroid shift {v:.1f} sigma" if pd.notna(v) else "centroid shift"),
     )
+    misfit = pd.Series("", index=table.index, dtype=object)
+    if events is not None and eclipses:
+        unknown = ModelEclipse(np.nan, np.nan)
+        for target, group in table.groupby("target"):
+            reason = eclipse_like_event(
+                events[events.target == target], eclipses.get(target, unknown)
+            )
+            if reason:
+                misfit[group.index] = reason
+    step("binary model misses an eclipse", misfit != "", misfit)
     periodic = pd.Series("", index=table.index, dtype=object)
     for _, group in table.groupby("target"):
         period = strict_period(
-            group.t0.to_numpy(),
+            periodicity_times(group, events),
             float(group.period_min_days.iloc[0]),
             float(group.duration.max()),
         )
@@ -298,6 +373,23 @@ def apply_vetting(
     stellar = table[deep & table.vetting_status.str.startswith("depth")]
     rejected = table[~remaining & ~table.index.isin(stellar.index)]
     return table[remaining], stellar, rejected, counts
+
+
+def model_eclipse(archive: Path) -> ModelEclipse:
+    """Depth and duration of the fitted binary model's deepest eclipse, from a search archive."""
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            model = pd.read_csv(zf.open("lightcurve.csv"), usecols=["time", "binary_model"])
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return ModelEclipse(np.nan, np.nan)
+    time, flux = model.time.to_numpy(float), model.binary_model.to_numpy(float)
+    inside = np.flatnonzero(flux < 1 - 1e-4)
+    if inside.size == 0:
+        return ModelEclipse(0.0, np.nan)
+    groups = np.split(inside, np.flatnonzero(np.diff(time[inside]) > ECLIPSE_GROUP_GAP_DAYS) + 1)
+    deepest = int(np.nanargmin(flux))
+    group = next(g for g in groups if deepest in g)
+    return ModelEclipse(float(1 - flux[deepest]), float(time[group[-1]] - time[group[0]]))
 
 
 def extract_figures(archive: Path, event_index: int, out_dir: Path) -> str:
@@ -353,7 +445,10 @@ def build_shortlist(
     table = pd.DataFrame(rows, columns=[*SHORTLIST_COLUMNS, "centroid_ok", "dist_to_gap"])
     known = table[table.novelty.isin(KNOWN)]
     candidates = table[~table.novelty.isin(KNOWN)]
-    new, stellar, rejected, vetting = apply_vetting(candidates, refs.get("ephemerides"))
+    eclipses = {t: model_eclipse(archive_path(run_dir, t)) for t in candidates.target.unique()}
+    new, stellar, rejected, vetting = apply_vetting(
+        candidates, refs.get("ephemerides"), events=events, eclipses=eclipses
+    )
     new = new.sort_values("score", ascending=False)
     new = new.assign(rank=np.arange(1, len(new) + 1))
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -36,29 +36,29 @@ On the 44 searchable validation targets, with criteria frozen before the survey 
 | Known recovery (TOI 1339 event, set aside) | 1 | 33 |
 | Binary period is a confirmed planet's (TIC 269701147 = HD 191939) | 3 | 30 |
 | Centroid shift > 3σ (off-target source) | 18 | 12 |
-| Strictly periodic below the stability limit (TIC 76758733, background EB at 15.57 d) | 4 | 8 |
-| Deeper than 30 ppt → `tertiary_candidates.csv` | 3 | **5** |
+| Binary model misses an eclipse (an eclipse-shaped dip outside the fitted eclipses: wrong binary ephemeris) | 10 | 2 |
+| Strictly periodic below the stability limit | 0 | 2 |
+| Deeper than 30 ppt → `tertiary_candidates.csv` | 2 | **0** |
 
 ## Ranked shortlist (`shortlist.csv`)
 
-All five events are previously unreported: no confirmed circumbinary host, TOI or CTOI event, or prior-survey host on these TICs. Depths and durations below are the box-fit values; panels in `results/v20261202/figures/`.
+**The shortlist is empty: no previously unreported event passes the frozen criteria and the vetting.**
 
-| Rank | Target | t0 (BJD_TDB) | Depth | Duration | S/N | Binary period | Manual vetting |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | TIC 192111972 | 2459598.591 | 15 ppt | 4.4 h | 148 | 22.84 d | Smooth V-shaped dip, about 20 ppt and 9 h first-to-last contact, identical in raw and both reductions. Ingress is about half the event: more like a grazing stellar (tertiary or background) eclipse than a planet. |
-| 2 | TIC 86182628 | 2459662.032 | 22 ppt | 5.2 h | 90 | 26.54 d | About 28 ppt, 7–8 h, long ingress; near the 30 ppt planet limit. Likely stellar; needs pixel-level check. |
-| 3 | TIC 117516791 | 2460173.383 | 16 ppt | 2.5 h | 28 | 19.45 d | About 20 ppt, 3 h, noisy but clear in raw and both reductions. Plausible giant-planet single transit. |
-| 4 | TIC 191965113 | 2458863.212 | 4.4 ppt | 4.6 h | 14.5 | 20.83 d | Two dips of the same depth and duration 1426 d apart (sectors 20 and 73), both in raw and both reductions, centroid within 2.3σ. **Best circumbinary candidate.** |
-| 5 | TIC 191965113 | 2460289.614 | 4.4 ppt | 3.9 h | 12.8 | 20.83 d | Second event of rank 4. |
+An earlier version of this page (2026-12-02) listed five events on four targets, led by two 4.4 ppt dips on TIC 191965113. All five are eclipses of the target binary itself, left in the residuals because the fitted binary ephemeris was wrong. The catalog periods of these targets come from a single TESS sector, and the joint fit to sectors years apart settled on an alias or a slightly wrong period. The vetting step "binary model misses an eclipse" ([vetting](vetting.md)) now rejects them:
 
-**Possible tertiary eclipses** (`tertiary_candidates.csv`): TIC 142865103 (72 ppt, 5.7 h, S/N 382) and TIC 318825030 (34 and 46 ppt, 0.4 d apart, no centroid coverage).
+| Former rank | Target | t0 (BJD_TDB) | Depth / duration | What it is |
+| --- | --- | --- | --- | --- |
+| 1 | TIC 192111972 | 2459598.591 | 15 ppt / 4.4 h | The second observed primary eclipse, the same depth and shape as the sector 20 primary. The fitted 22.84 d ephemeris predicts no eclipse there: the predicted primary falls in the sector 47 gap and both predicted secondaries are flat. Only two eclipses are observed, 733.4 d apart. |
+| 2 | TIC 86182628 | 2459662.032 | 22 ppt / 5.2 h | Primary eclipse in sector 49. Event #2 (17.5 ppt, 12.9 d earlier) is the secondary: the two are 0.505 apart in phase, as the fitted secondary phase (0.495), but shifted by a period error that accumulates from sector 22. |
+| 3 | TIC 117516791 | 2460173.383 | 16 ppt / 2.5 h | Primary eclipse in sector 68, 0.45 d after the fitted ephemeris predicts it. The flux at the predicted time is flat (0.0 ± 0.4 ppt against 9.5 ppt modelled). |
+| 4, 5 | TIC 191965113 | 2458863.212, 2460289.614 | 4.4 ppt / 4 h | Secondary eclipse of an eccentric binary with P = 16.981 d (not the catalog 20.83 d, which the fit aliased to 20.826 d). All four sector windows at phase 0.654 show the same ~5 ppt dip, a third (event #6, S/N 11.9) included; all four 82 ppt primaries align at 16.981 d. |
+
+**Possible tertiary eclipses** (`tertiary_candidates.csv`): TIC 318825030 (34 and 46 ppt, 0.4 d apart, no centroid coverage). TIC 142865103, listed before, is rejected: its fitted model eclipse is 5 ppt while 72–109 ppt eclipses remain in the residuals.
 
 **Known recoveries** (`known_recoveries.csv`): one event on TIC 269701147 on the TOI 1339 ephemeris. HD 191939 is a single planet host misclassified as an EB, not a circumbinary system.
 
 ## Follow-up and caveats
 
-- Pixel-level difference imaging for all five events; the centroid test uses pipeline centroids only.
-- Radial-velocity or archival photometry (ASAS-SN, WASP, ZTF) to search for further tertiary eclipses of TIC 192111972 and TIC 86182628.
-- TIC 191965113: predict the next conjunctions from the two epochs and the binary period range, and search later TESS sectors.
-- The prior-survey epochs in `references/prior_survey_events.csv` were transcribed from text summaries. No shortlisted TIC appears there, so their unverified time system does not affect this list.
+- **Binary ephemerides.** Many catalog periods rest on one sector. A wrong period leaves the binary's own eclipses in the residuals, where they pass every per-event veto. The misfit check catches eclipse-shaped residuals, but a better fix is upstream: refit each binary's period from all sectors before the search, and treat a covered predicted eclipse that is not observed as a failed fit.
+- The prior-survey epochs in `references/prior_survey_events.csv` were transcribed from text summaries; with an empty shortlist their unverified time system does not affect the result.
 - 51 of the 1541 catalog targets have a binary period matching a confirmed planet; the step 1 catalog should exclude them in its next version.

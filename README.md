@@ -26,7 +26,7 @@ Quicklook supplies the `ql run --circumbinary-search` command. Its design includ
 | 5. Vetting, novelty and ranked shortlist | `uv run cbps vet shortlist` | [docs/vetting.md](docs/vetting.md) |
 | Young-cluster EBs (Perren 2023 TLS gallery) | `uv run cbps catalog young` | [docs/young.md](docs/young.md) |
 
-**Results (catalog v20261202):** 1344 of 1541 TESS detached EBs searched; 0 of 176 null light curves pass the frozen criteria (< 0.017 false alarms per light curve); Kepler-34, Kepler-35 and TOI-1338 recovered blind. 10538 events reduce to a ranked shortlist of **5 previously unreported events on 4 targets**, led by two matching 4.4 ppt dips on TIC 191965113. See [docs/results.md](docs/results.md) and [`results/v20261202/`](results/v20261202/).
+**Results (catalog v20261202):** 1344 of 1541 TESS detached EBs searched; 0 of 176 null light curves pass the frozen criteria (< 0.017 false alarms per light curve); Kepler-34, Kepler-35 and TOI-1338 recovered blind. 10538 events reduce to an **empty shortlist**: the five events listed earlier are eclipses of their own binaries left in the residuals by wrong binary ephemerides (corrected 2026-12-07). See [docs/results.md](docs/results.md) and [`results/v20261202/`](results/v20261202/).
 
 Install with `uv sync`. Run tests with `uv run pytest`.
 
