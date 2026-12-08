@@ -1,0 +1,62 @@
+{
+  "built_utc": "2026-12-07T07:30:10.351299+00:00",
+  "code_revision": "6b4f276",
+  "flags": {
+    "flag_contact_candidate": 147,
+    "flag_multiply_eclipsing": 29
+  },
+  "n_period_agree": {
+    "0": 12614,
+    "1": 34689,
+    "2": 16946,
+    "3": 2123,
+    "4": 2605,
+    "5": 42,
+    "6": 38
+  },
+  "period_rule": {
+    "baseline": 11434,
+    "median": 18778,
+    "none": 4417,
+    "single": 34428
+  },
+  "rows": 69057,
+  "sources": {
+    "ding2024": {
+      "file": "ding2024.tsv",
+      "ident": "J/AJ/167/192/table3",
+      "reference": "Ding et al. 2024, AJ 167, 192",
+      "retrieved_utc": "2026-12-02T12:10:15.214014+00:00",
+      "rows": 1322,
+      "sha256": "0b78f1e1faa2af4c9a9f5be0e979dfeca2ce834276b92a91d14a689302201546",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F167%2F192%2Ftable3&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "ijspeert2024": {
+      "file": "ijspeert2024.tsv",
+      "ident": "J/A+A/691/A242/obaf-eb1",
+      "reference": "IJspeert et al. 2024, A&A 691, A242",
+      "retrieved_utc": "2026-12-02T12:09:58.753571+00:00",
+      "rows": 69057,
+      "sha256": "0522693278fa5dab351099fdf75dbaf9a3c9e71e8985767531a3ab9921b342e1",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F691%2FA242%2Fobaf-eb1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "zasche2022_double": {
+      "file": "zasche2022_double.tsv",
+      "ident": "J/A+A/664/A96/table1",
+      "reference": "Zasche et al. 2022, A&A 664, A96",
+      "retrieved_utc": "2026-12-02T12:10:12.967651+00:00",
+      "rows": 25,
+      "sha256": "2b99cee6e40eaa49ef6556719f94b5c356daf0b72f929859e2b511229fb025b5",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F664%2FA96%2Ftable1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    },
+    "zasche2022_quad": {
+      "file": "zasche2022_quad.tsv",
+      "ident": "J/A+A/664/A96/tablea1",
+      "reference": "Zasche et al. 2022, A&A 664, A96",
+      "retrieved_utc": "2026-12-02T12:10:13.816295+00:00",
+      "rows": 116,
+      "sha256": "90e5f1a9cec74df0caa2487ac009e79008ae0367977190182f38ecdcb93a63f9",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F664%2FA96%2Ftablea1&-out.max=unlimited&-out.add=_RA%2C_DE&-oc.form=d&-out.all"
+    }
+  }
+}

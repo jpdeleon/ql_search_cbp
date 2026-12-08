@@ -1,0 +1,55 @@
+{
+  "selection": "ijspeert_detached",
+  "config": "selection_ijspeert_detached.yaml",
+  "config_text": "# TESS OBAF eclipsing binaries of IJspeert et al. (2024) for the circumbinary search.\n# Changing any value requires a new catalog directory.\nname: ijspeert_detached\ndescription: >-\n  OBAF EBs whose period is confirmed by at least two TESS datasets (SPOC/QLP,\n  years 1-4) and refined over at least 180 d between their eclipse times with an\n  unambiguous cycle count. Agreement within one year (SPOC and QLP of the same\n  photometry) or with a half-cycle epoch offset does not qualify: such periods\n  are good to only ~0.1% and drift by a large fraction of an eclipse over the\n  multi-year TESS baseline.\n  Sine-like and wide-eclipse signals (ellipsoidal or contact-like) are excluded,\n  as are known multiply eclipsing systems and contact-binary candidates. The\n  period and magnitude limits follow the tess_detached selection; the first\n  pass is limited to Tmag <= 11 (lower noise per target). Targets already in\n  the Prsa 2022 survey selection are skipped (passed with --surveyed).\nmin_agreeing_datasets: 2\nrequire_baseline_period: true\nperiod_min_days: 1.0\nperiod_max_days: 50.0\nmag_max: 11.0\nexclude_flags:\n  - flag_multiply_eclipsing\n  - flag_contact_candidate\n",
+  "surveyed_catalogs": [
+    "catalog/v20261202/selected_tess_detached.csv"
+  ],
+  "cutflow": [
+    {
+      "cut": "input",
+      "remaining": 69057
+    },
+    {
+      "cut": "finite ephemeris",
+      "remaining": 64640
+    },
+    {
+      "cut": "2+ datasets agree on the period",
+      "remaining": 21754
+    },
+    {
+      "cut": "period refined over a multi-year baseline",
+      "remaining": 11434
+    },
+    {
+      "cut": "not sine-like in any dataset",
+      "remaining": 11238
+    },
+    {
+      "cut": "no wide eclipses in any dataset",
+      "remaining": 11237
+    },
+    {
+      "cut": "1.0 <= period <= 50.0 d",
+      "remaining": 9664
+    },
+    {
+      "cut": "magnitude <= 11.0",
+      "remaining": 2605
+    },
+    {
+      "cut": "not flag_multiply_eclipsing",
+      "remaining": 2602
+    },
+    {
+      "cut": "not flag_contact_candidate",
+      "remaining": 2597
+    },
+    {
+      "cut": "not already searched",
+      "remaining": 2418
+    }
+  ],
+  "selected": 2418
+}

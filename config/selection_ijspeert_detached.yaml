@@ -1,0 +1,23 @@
+# TESS OBAF eclipsing binaries of IJspeert et al. (2024) for the circumbinary search.
+# Changing any value requires a new catalog directory.
+name: ijspeert_detached
+description: >-
+  OBAF EBs whose period is confirmed by at least two TESS datasets (SPOC/QLP,
+  years 1-4) and refined over at least 180 d between their eclipse times with an
+  unambiguous cycle count. Agreement within one year (SPOC and QLP of the same
+  photometry) or with a half-cycle epoch offset does not qualify: such periods
+  are good to only ~0.1% and drift by a large fraction of an eclipse over the
+  multi-year TESS baseline.
+  Sine-like and wide-eclipse signals (ellipsoidal or contact-like) are excluded,
+  as are known multiply eclipsing systems and contact-binary candidates. The
+  period and magnitude limits follow the tess_detached selection; the first
+  pass is limited to Tmag <= 11 (lower noise per target). Targets already in
+  the Prsa 2022 survey selection are skipped (passed with --surveyed).
+min_agreeing_datasets: 2
+require_baseline_period: true
+period_min_days: 1.0
+period_max_days: 50.0
+mag_max: 11.0
+exclude_flags:
+  - flag_multiply_eclipsing
+  - flag_contact_candidate
