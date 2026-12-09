@@ -515,3 +515,36 @@ def test_surrogate_does_not_leak_slow_power_into_fast_noise():
     valid = (time % 0.8) > 0.08  # an eclipse every 0.8 d
     noise = inject.surrogate(values, valid, np.random.default_rng(1))
     assert high_passed_std(time, noise) == pytest.approx(1e-3, rel=0.2)
+
+
+def test_nulls_are_built_from_the_light_curve_before_prewhitening(tmp_path):
+    frame, sources = synthetic_frame(), [dict(exposure_days=EXPOSURE, segment=1)]
+    config = inject.InjectionConfig(
+        catalog=tmp_path, out_dir=tmp_path, cache_dir=tmp_path, depths_ppt=(8.0,), n_nulls=1
+    )
+    searched = []
+
+    def flattening_search(frame, sources, prior):
+        result = fake_search(frame, sources, prior)
+        searched.append(frame.flux.to_numpy().copy())
+        frame["flux"] = 5 * frame.flux  # a change a null must not inherit
+        return result
+
+    inject.run_trials(
+        "TIC 1", {}, frame, sources, config, flattening_search, null_base_search=fake_search
+    )
+
+    assert np.median(searched[-1]) == pytest.approx(1000.0, rel=0.01)
+
+
+def test_injection_records_keep_the_raw_depth():
+    assert inject.trim([dict(t0=1.0, raw_depth=2e-3)])[0]["raw_depth"] == 2e-3
+
+
+def test_cli_inject_passes_prewhiten_and_null_count(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(commands, "run_injections", lambda *args, **kwargs: seen.update(kwargs))
+    cli.main(
+        ["sensitivity", "inject", "c.csv", "--out", str(tmp_path), "--prewhiten", "--nulls", "9"]
+    )
+    assert seen == {"prewhiten": True, "n_nulls": 9}

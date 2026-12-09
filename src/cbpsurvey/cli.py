@@ -11,6 +11,7 @@ from pathlib import Path
 from .search.edges import EDGE_CUTOFF_DAYS
 
 EDGE_HELP = "Days at each segment edge excluded from the search"
+PREWHITEN_HELP = "Remove sinusoids before searching (for strongly variable targets)"
 
 log = logging.getLogger("cbpsurvey")
 
@@ -121,6 +122,7 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument("--quality-bitmask", default="default")
     run.add_argument("--overwrite", action="store_true", help="Re-run completed targets")
     run.add_argument("--retry-failed", action="store_true", help="Re-run failed targets")
+    run.add_argument("--prewhiten", action="store_true", help=PREWHITEN_HELP)
     run.add_argument("--edge-cutoff", type=float, default=EDGE_CUTOFF_DAYS, help=EDGE_HELP)
     run.add_argument(
         "--time-limit-min", type=float, help="Record a target as failed after this many minutes"
@@ -139,6 +141,11 @@ def _search_parser(sub: argparse._SubParsersAction) -> None:
     stage.add_argument("--summary", type=Path, required=True, help="gallery_tls_summary.csv.gz")
     stage.add_argument("--cache", type=Path, required=True, help="Separate cache directory")
     stage.add_argument("--target", action="append", help="Stage only these targets")
+
+    variable = actions.add_parser("variable", help="Select the strongly variable targets of a run")
+    variable.add_argument("run_dir", type=Path)
+    variable.add_argument("--catalog", type=Path, required=True, help="Selection that was searched")
+    variable.add_argument("--out", type=Path, required=True, help="Output selection CSV")
 
     agg = actions.add_parser("aggregate", help="Collect events from a run directory")
     agg.add_argument("run_dir", type=Path)
@@ -165,6 +172,7 @@ def _run_search(args: argparse.Namespace) -> None:
             overwrite=args.overwrite,
             edge_cutoff_days=args.edge_cutoff,
             time_limit_s=minutes_to_seconds(args.time_limit_min),
+            prewhiten=args.prewhiten,
         )
         records = runner.run_batch(config, args.workers, args.limit, args.target, args.retry_failed)
         failed = sum(r["status"] != "ok" for r in records)
@@ -201,6 +209,11 @@ def _run_search(args: argparse.Namespace) -> None:
         log_path.write_text(json.dumps(records, indent=1))
         failed = sum(r["status"] != "ok" for r in records)
         log.info("Staged %d targets, %d failed; log %s", len(records), failed, log_path)
+    elif args.action == "variable":
+        from .vetting.variable import variable_selection
+
+        count = variable_selection(args.run_dir, args.catalog, args.out)
+        log.info("Wrote %d strongly variable targets to %s", count, args.out)
     elif args.action == "aggregate":
         for path in aggregate.write_tables(args.run_dir):
             log.info("Wrote %s", path)
@@ -238,6 +251,9 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
         "--time-limit-min", type=float, help="Record a target as failed after this many minutes"
     )
 
+    inj.add_argument("--prewhiten", action="store_true", help=PREWHITEN_HELP)
+    inj.add_argument("--nulls", type=int, default=4, help="Planet-free simulations per target")
+
     renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
     renull.add_argument("run_dir", type=Path)
     renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
@@ -270,6 +286,8 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
             args.seed,
             args.edge_cutoff,
             minutes_to_seconds(args.time_limit_min),
+            prewhiten=args.prewhiten,
+            n_nulls=args.nulls,
         )
     elif args.action == "renull":
         records = commands.rerun_nulls(args.run_dir, args.workers)

@@ -211,3 +211,21 @@ def test_cli_search_run_passes_time_limit(tmp_path, catalog, monkeypatch):
     ]
     assert cli.main(args) == 0
     assert seen["limit"] == 1800
+
+
+def test_cli_search_run_passes_prewhiten(tmp_path, catalog, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        runner, "search_target", lambda t, m, c: seen.update(prewhiten=c.prewhiten) or {}
+    )
+    cli.main(["search", "run", str(catalog), "--out", str(tmp_path / "run"), "--prewhiten"])
+    assert seen == {"prewhiten": True}
+
+
+def test_cli_search_variable_writes_flagged_rows(tmp_path, catalog, monkeypatch):
+    monkeypatch.setattr("cbpsurvey.vetting.variable.variability_ratio", lambda path: 9.0)
+    out = tmp_path / "flagged.csv"
+    cli.main(
+        ["search", "variable", str(tmp_path / "run"), "--catalog", str(catalog), "--out", str(out)]
+    )
+    assert pd.read_csv(out).target.tolist() == pd.read_csv(catalog).target.tolist()
