@@ -74,6 +74,8 @@ def run_injections(
     seed: int,
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS,
     time_limit_s: float | None = None,
+    prewhiten: bool = False,
+    n_nulls: int = inject.InjectionConfig.n_nulls,
 ) -> Path:
     config = inject.InjectionConfig(
         catalog=catalog,
@@ -82,6 +84,8 @@ def run_injections(
         seed=seed,
         edge_cutoff_days=edge_cutoff_days,
         time_limit_s=time_limit_s,
+        prewhiten=prewhiten,
+        n_nulls=n_nulls,
     )
     sample = inject.draw_sample(catalog, size, seed)
     out_dir.mkdir(parents=True, exist_ok=True)

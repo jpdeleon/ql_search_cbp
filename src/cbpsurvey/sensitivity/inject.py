@@ -25,6 +25,7 @@ import pandas as pd
 from ..search.edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from ..search.lightcurves import fetch_lightcurves, safe_name
 from ..search.pool import time_limit
+from ..search.prewhiten import prewhitened
 from ..search.rednoise import RED_SCALE_RULE
 
 EVENT_KEYS = (
@@ -39,6 +40,7 @@ EVENT_KEYS = (
     "eclipse_overlap",
     "recurrent_contact",
     "dist_to_gap",
+    "raw_depth",
 )
 # Two-scale nulls keep observed residual structure slower than this (days) and
 # simulate only faster noise; chunks split at gaps like Quicklook's detrending.
@@ -69,6 +71,8 @@ class InjectionConfig:
     max_segments: int | None = 4
     edge_cutoff_days: float = EDGE_CUTOFF_DAYS
     red_scale_rule: str = RED_SCALE_RULE
+    # Remove sinusoids before every search (strongly variable samples).
+    prewhiten: bool = False
     # Wall-clock limit per target (s); a target that runs longer is recorded as failed.
     time_limit_s: float | None = None
 
@@ -221,8 +225,24 @@ def load_frame(target, mission, config):
     return prior, frame, sources
 
 
-def run_trials(target, prior, frame, sources, config, search):
-    """Control search, injected trials and simulated nulls for one light curve."""
+def build_search(config):
+    search = search_with_cutoff(config.edge_cutoff_days)
+    return prewhitened(search) if config.prewhiten else search
+
+
+def null_base(frame, sources, prior, search):
+    """Searched copy of the light curve, and its binary fit, to build nulls on."""
+    base = frame.copy()
+    fit, _ = search(base, sources, prior)
+    return base, fit
+
+
+def run_trials(target, prior, frame, sources, config, search, null_base_search=None):
+    """Control search, injected trials and simulated nulls for one light curve.
+
+    Pass ``null_base_search`` when ``search`` alters the flux (pre-whitening):
+    nulls must be built on the light curve that still has the variability.
+    """
     rng = np.random.default_rng(target_seed(config.seed, target))
     base = frame.copy()
     fit, sham = search(base, sources, prior)
@@ -258,7 +278,10 @@ def run_trials(target, prior, frame, sources, config, search):
                     triggers=len(events),
                 )
             )
-    nulls = simulate_nulls(base, frame, fit, sources, prior, config, search, rng)
+    plain, plain_fit = (
+        null_base(frame, sources, prior, null_base_search) if null_base_search else (base, fit)
+    )
+    nulls = simulate_nulls(plain, frame, plain_fit, sources, prior, config, search, rng)
     return dict(
         null_model=NULL_MODEL,
         binary_period_days=fit["period_days"],
@@ -301,10 +324,10 @@ def replace_nulls(target, record, search=None):
             "red_scale_rule": record["config"].get("red_scale_rule", "fail-open"),
         }
     )
-    search = search or search_with_cutoff(config.edge_cutoff_days)
+    plain = search or search_with_cutoff(config.edge_cutoff_days)
+    search = search or build_search(config)
     prior, frame, sources = load_frame(target, record["mission"], config)
-    base = frame.copy()
-    fit, _ = search(base, sources, prior)
+    base, fit = null_base(frame, sources, prior, plain)
     rng = np.random.default_rng((target_seed(config.seed, target), NULL_STREAM))
     nulls = simulate_nulls(base, frame, fit, sources, prior, config, search, rng)
     return dict(record, null_events=nulls, null_model=NULL_MODEL)
@@ -332,13 +355,14 @@ def result_path(out_dir: Path, target: str) -> Path:
 
 def run_target(target: str, mission: str, config: InjectionConfig) -> dict:
     """Never raises; writes one JSON record per target."""
-    search = search_with_cutoff(config.edge_cutoff_days)
+    search = build_search(config)
+    plain = search_with_cutoff(config.edge_cutoff_days) if config.prewhiten else None
     start = clock.monotonic()
     record = dict(target=target, mission=mission, config=asdict(config))
     try:
         with time_limit(config.time_limit_s):
             prior, frame, sources = load_frame(target, mission, config)
-            result = run_trials(target, prior, frame, sources, config, search)
+            result = run_trials(target, prior, frame, sources, config, search, plain)
         record.update(status="ok", **result)
     except Exception as exc:  # noqa: BLE001 - failures are counted per target
         record.update(status="failed", error=str(exc)[:500], traceback=traceback.format_exc(4))

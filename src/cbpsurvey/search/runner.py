@@ -20,6 +20,7 @@ from ..catalog.release import code_revision
 from .edges import EDGE_CUTOFF_DAYS, search_with_cutoff
 from .lightcurves import fetch_lightcurves, safe_name
 from .pool import MAX_WORKERS, clamp_workers, run_parallel, time_limit
+from .prewhiten import prewhitened
 from .rednoise import RED_SCALE_RULE
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class RunConfig:
     red_scale_rule: str = RED_SCALE_RULE
     # Wall-clock limit per target (s); a target that runs longer is recorded as failed.
     time_limit_s: float | None = None
+    # Remove sinusoids before searching (strongly variable targets).
+    prewhiten: bool = False
 
 
 def status_path(out_dir: Path, target: str) -> Path:
@@ -82,7 +85,10 @@ def search_target(target: str, mission: str, config: RunConfig) -> dict:
     product, paths = fetch_lightcurves(target, mission, config.cache_dir, config.segments)
     frame, sources = read_curves(paths, config.quality_bitmask, config.fluxtype)
     _check_identity(target, sources)
-    fit, events = search_with_cutoff(config.edge_cutoff_days)(frame, sources, prior)
+    search = search_with_cutoff(config.edge_cutoff_days)
+    if config.prewhiten:
+        search = prewhitened(search)
+    fit, events = search(frame, sources, prior)
     orbits = link_events(frame, fit, events, prior)
     output = archive_path(config.out_dir, target)
     save_results(output, target, frame, sources, prior, fit, events, True, orbits=orbits)
