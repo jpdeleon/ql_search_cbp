@@ -169,6 +169,7 @@ def events_frame():
         segment=5,
         depth_ratio_masked=0.9,
         dist_to_gap=3.0,
+        raw_depth=2e-3,
     )
     rows = [
         dict(base, target="TIC 1", event_id="TIC 1#1", t0=2459405.0),
@@ -267,6 +268,20 @@ def test_build_shortlist_end_to_end(tmp_path):
     assert list(known.event_id) == ["TIC 2#1"]
     assert summary["shortlist"] == 2 and summary["known_recoveries"] == 1
     assert json.loads((tmp_path / "out" / "shortlist.json").read_text())[0]["rank"] == 1
+
+
+def test_build_shortlist_passes_raw_depth_to_vetting(tmp_path):
+    run = write_run(tmp_path)
+    events = pd.read_csv(run / "events.csv")
+    events.loc[events.event_id == "TIC 1#1", "raw_depth"] = 0.0
+    events.to_csv(run / "events.csv", index=False)
+    catalog = pd.DataFrame(dict(target=["TIC 1"], tic=[1], mission=["TESS"]))
+    shortlist.build_shortlist(
+        run, Criteria(9, 20, True), catalog, refs(), tmp_path / "cache", tmp_path / "out"
+    )
+    rejected = pd.read_csv(tmp_path / "out" / "vetting_rejected.csv")
+    assert list(rejected.event_id) == ["TIC 1#1"]
+    assert rejected.vetting_status.iloc[0].startswith("absent from the raw aperture")
 
 
 def test_build_shortlist_handles_a_run_without_events(tmp_path):
@@ -475,6 +490,52 @@ def test_periodicity_check_counts_sub_threshold_events_of_similar_depth():
     assert set(kept.event_id) == {"TIC D#1", "TIC F#4", "TIC F#5"}
 
 
+def test_periodicity_check_follows_lookalike_events_into_the_model_eclipses():
+    # A blended binary (TIC 317863971): the candidate recurs every 3.7337 d, but
+    # most repeats overlap the target's model eclipses.
+    period = 3.7337
+    base = vetting_rows().iloc[2]  # TIC D#1, kept on its own
+    cand = dict(base, target="TIC H", event_id="TIC H#12", t0=100.0, depth=0.0145)
+    rows = pd.DataFrame([dict(base), cand])
+    events = all_events(
+        [
+            dict(target="TIC H", event_id="TIC H#12", t0=100.0, depth=0.0145),
+            *[
+                dict(
+                    target="TIC H",
+                    event_id=f"TIC H#{n}",
+                    t0=100.0 - n * period,
+                    depth=0.014,
+                    eclipse_overlap=True,
+                )
+                for n in (1, 2, 4)
+            ],
+            # The target's own eclipse residuals: other depth, off the train.
+            dict(target="TIC H", event_id="TIC H#1x", t0=95.1, depth=0.06, eclipse_overlap=True),
+            # Similar depth but three times longer: not the same signal.
+            dict(target="TIC H", event_id="TIC H#2x", t0=90.4, depth=0.014, duration=0.6),
+        ]
+    )
+    kept, _, rejected, _ = shortlist.apply_vetting(rows, events=events)
+    assert list(kept.event_id) == ["TIC D#1"]
+    reasons = rejected.set_index("event_id").vetting_status
+    assert reasons["TIC H#12"].startswith("strictly periodic at 3.73")
+
+
+@pytest.mark.parametrize(
+    ("raw_depth", "kept"),
+    [(1e-4, False), (-2e-4, False), (2.8e-3, True), (np.nan, True)],
+)
+def test_apply_vetting_rejects_dips_absent_from_the_raw_aperture(raw_depth, kept):
+    # TIC 288525633: 7.4 ppt after correction, 0.2 ppt in the raw aperture.
+    rows = vetting_rows().iloc[[2]].assign(raw_depth=raw_depth)
+    survivors, _, rejected, counts = shortlist.apply_vetting(rows)
+    assert (list(survivors.event_id) == ["TIC D#1"]) is kept
+    if not kept:
+        assert rejected.vetting_status.iloc[0].startswith("absent from the raw aperture")
+    assert "dip absent from the raw aperture" in [c["step"] for c in counts]
+
+
 def test_model_eclipse_reads_depth_and_duration_from_the_archive(tmp_path):
     archive = tmp_path / "a.zip"
     model = "time,binary_model\n" + "".join(
@@ -498,3 +559,45 @@ def test_model_eclipse_reads_depth_and_duration_from_the_archive(tmp_path):
         zf.writestr("search.json", "{}")
     assert np.isnan(shortlist.model_eclipse(tmp_path / "b.zip").depth)
     assert np.isnan(shortlist.model_eclipse(tmp_path / "missing.zip").depth)
+
+
+def write_residuals(path, residual, eclipse=None):
+    time = np.arange(len(residual)) * 0.0014
+    eclipse = np.zeros(len(residual), bool) if eclipse is None else eclipse
+    frame = pd.DataFrame(dict(time=time, residual_flux=residual, eclipse_mask=eclipse))
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("lightcurve.csv", frame.to_csv(index=False))
+    return path
+
+
+def test_variability_ratio_compares_scatter_with_point_to_point_noise(tmp_path):
+    rng = np.random.default_rng(1)
+    noise = 1 + rng.normal(0, 1e-3, 6000)
+    quiet = write_residuals(tmp_path / "quiet.zip", noise)
+    assert shortlist.variability_ratio(quiet) == pytest.approx(1.0, abs=0.1)
+    wave = 0.01 * np.sin(2 * np.pi * np.arange(6000) / 700)
+    assert shortlist.variability_ratio(write_residuals(tmp_path / "var.zip", noise + wave)) > 5
+    # Deep residuals inside the model eclipses do not count.
+    eclipse = np.zeros(6000, bool)
+    eclipse[:2000] = True
+    dips = np.where(eclipse, noise - 0.05, noise)
+    masked = write_residuals(tmp_path / "ecl.zip", dips, eclipse)
+    assert shortlist.variability_ratio(masked) == pytest.approx(1.0, abs=0.1)
+    assert np.isnan(shortlist.variability_ratio(tmp_path / "missing.zip"))
+
+
+def test_score_event_notes_strong_variability():
+    row = dict(
+        snr=20.0,
+        masked_confirmed=True,
+        depth_ratio_masked=1.0,
+        distinct_conjunctions=1,
+        centroid_ok=True,
+        duration=0.1,
+        dist_to_gap=3.0,
+    )
+    score, priority, notes = shortlist.score_event(dict(row, variability_ratio=14.0))
+    assert "strong variability (14x point noise)" in notes and priority == "medium"
+    quiet = shortlist.score_event(dict(row, variability_ratio=1.1))
+    assert quiet[1] == "high" and quiet[0] > score
+    assert shortlist.score_event(dict(row, variability_ratio=np.nan))[1] == "high"

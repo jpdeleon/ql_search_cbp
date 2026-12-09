@@ -74,6 +74,11 @@
       "rejected": 0
     },
     {
+      "step": "dip absent from the raw aperture",
+      "remaining": 2,
+      "rejected": 0
+    },
+    {
       "step": "deeper than 30 ppt (to tertiary-eclipse list)",
       "remaining": 0,
       "rejected": 2

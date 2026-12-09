@@ -58,7 +58,11 @@ def test_selection_from_yaml_rejects_unknown_keys(tmp_path):
         Selection.from_yaml(path)
 
 
-@pytest.mark.parametrize("config", sorted((REPO / "config").glob("selection_*.yaml")))
+@pytest.mark.parametrize(
+    "config",
+    # selection_ijspeert_*.yaml use their own loader (tests/test_ijspeert.py).
+    sorted(p for p in (REPO / "config").glob("selection_*.yaml") if "ijspeert" not in p.name),
+)
 def test_committed_configs_load(config):
     assert Selection.from_yaml(config).mission in {"TESS", "Kepler"}
 

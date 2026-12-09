@@ -48,6 +48,19 @@ ECLIPSE_GROUP_GAP_DAYS = 0.3
 # Sub-threshold events within this depth ratio of a candidate join its
 # strict-periodicity test (a secondary eclipse left by a wrong binary period).
 SIMILAR_DEPTH_RANGE = (0.5, 2.0)
+# Events within SIMILAR_DEPTH_RANGE and this duration ratio of a candidate are
+# look-alikes: their train is tested even where they overlap the model eclipses
+# (a blended binary, or a model whose eclipses sit at the wrong times).
+SIMILAR_DURATION_RATIO = (2 / 3, 1.5)
+# A dip whose raw-aperture depth is below this fraction of the detected depth
+# was made by the light-curve correction or the detrending, not by the star.
+MIN_RAW_DEPTH_FRACTION = 0.25
+# Out-of-eclipse scatter after detrending, over the point-to-point noise: above
+# this, pulsations, spots or phase-curve modulation survive into the search.
+# A flag, not a rejection.
+STRONG_VARIABILITY_RATIO = 5.0
+# Cadences further apart than this are not used for the point-to-point noise.
+MAX_NEIGHBOR_GAP_DAYS = 0.1
 SHORTLIST_COLUMNS = (
     "rank",
     "priority",
@@ -74,6 +87,7 @@ SHORTLIST_COLUMNS = (
     "depth_ratio_masked",
     "centroid_sigma",
     "crowdsap",
+    "variability_ratio",
     "distinct_conjunctions",
     "period_min_days",
     "period_max_days",
@@ -192,6 +206,11 @@ def score_event(row: dict) -> tuple[float, str, list[str]]:
         notes.append("within one duration of a data gap")
     checks = [row["masked_confirmed"], robust, centroid_ok is True]
     priority = "high" if all(checks) else ("medium" if sum(map(bool, checks)) >= 2 else "low")
+    ratio = row.get("variability_ratio", np.nan)
+    if ratio > STRONG_VARIABILITY_RATIO:
+        score *= 0.7
+        notes.append(f"strong variability ({ratio:.0f}x point noise)")
+        priority = "medium" if priority == "high" else priority
     return round(score, 2), priority, notes
 
 
@@ -268,6 +287,38 @@ def periodicity_times(group: pd.DataFrame, events: pd.DataFrame | None) -> np.nd
     return np.unique(np.r_[times, similar.t0.to_numpy(dtype=float)])
 
 
+def lookalike_times(event: pd.Series, events: pd.DataFrame | None) -> np.ndarray:
+    """Times of the target's events shaped like ``event``, in or out of model eclipses."""
+    if events is None or events.empty:
+        return np.array([float(event.t0)])
+    target = events[events.target == event.target]
+    like = target[
+        (target.depth / float(event.depth)).between(*SIMILAR_DEPTH_RANGE)
+        & (target.duration / float(event.duration)).between(*SIMILAR_DURATION_RATIO)
+    ]
+    return np.unique(np.r_[float(event.t0), like.t0.to_numpy(dtype=float)])
+
+
+def periodic_reasons(table: pd.DataFrame, events: pd.DataFrame | None) -> pd.Series:
+    """Reason per candidate on a strictly periodic train below the stability limit, else ""."""
+    reasons = pd.Series("", index=table.index, dtype=object)
+    for _, group in table.groupby("target"):
+        period_min = float(group.period_min_days.iloc[0])
+        shared = strict_period(
+            periodicity_times(group, events), period_min, float(group.duration.max())
+        )
+        for index, event in group.iterrows():
+            period = shared or strict_period(
+                lookalike_times(event, events), period_min, float(event.duration)
+            )
+            if period is not None:
+                reasons[index] = (
+                    f"strictly periodic at {period:.4f} d, below the stability limit "
+                    f"{period_min:.1f} d"
+                )
+    return reasons
+
+
 def planet_host_period(tic, binary_period: float, toi: pd.DataFrame | None) -> str | None:
     """Label of a TOI on ``tic`` whose period explains the catalog's binary period."""
     if toi is None or tic is None or pd.isna(tic) or not np.isfinite(binary_period):
@@ -303,8 +354,11 @@ def apply_vetting(
     4. a strictly periodic event train below the stability limit (background
        eclipsing binary, or a secondary eclipse at a wrong binary period).
        The train includes the target's sub-threshold events of similar depth
-       when ``events`` (all events, before the funnel) is given;
-    5. a depth above MAX_PLANET_DEPTH (possible stellar eclipse, kept in its
+       when ``events`` (all events, before the funnel) is given. A second train
+       of the target's look-alike events (similar depth and duration) also
+       counts those overlapping the model eclipses;
+    5. a dip absent from the raw aperture photometry;
+    6. a depth above MAX_PLANET_DEPTH (possible stellar eclipse, kept in its
        own list).
     Missing centroid coverage is not a rejection.
     """
@@ -350,19 +404,21 @@ def apply_vetting(
             if reason:
                 misfit[group.index] = reason
     step("binary model misses an eclipse", misfit != "", misfit)
-    periodic = pd.Series("", index=table.index, dtype=object)
-    for _, group in table.groupby("target"):
-        period = strict_period(
-            periodicity_times(group, events),
-            float(group.period_min_days.iloc[0]),
-            float(group.duration.max()),
-        )
-        if period is not None:
-            periodic[group.index] = (
-                f"strictly periodic at {period:.4f} d, below the stability limit "
-                f"{float(group.period_min_days.iloc[0]):.1f} d"
-            )
+    periodic = periodic_reasons(table, events)
     step("strictly periodic below the stability limit", periodic != "", periodic)
+    raw = table.get("raw_depth", pd.Series(np.nan, index=table.index)).astype(float)
+    step(
+        "dip absent from the raw aperture",
+        raw < MIN_RAW_DEPTH_FRACTION * table.depth,  # a missing raw depth is not a rejection
+        pd.Series(
+            [
+                f"absent from the raw aperture: {r * 1e3:.1f} ppt there, {d * 1e3:.1f} ppt detected"
+                for r, d in zip(raw, table.depth, strict=True)
+            ],
+            index=table.index,
+            dtype=object,
+        ),
+    )
     deep = table.depth > MAX_PLANET_DEPTH
     step(
         f"deeper than {MAX_PLANET_DEPTH * 1e3:.0f} ppt (to tertiary-eclipse list)",
@@ -390,6 +446,25 @@ def model_eclipse(archive: Path) -> ModelEclipse:
     deepest = int(np.nanargmin(flux))
     group = next(g for g in groups if deepest in g)
     return ModelEclipse(float(1 - flux[deepest]), float(time[group[-1]] - time[group[0]]))
+
+
+def variability_ratio(archive: Path) -> float:
+    """Robust scatter over point-to-point noise of the out-of-eclipse residuals."""
+    columns = ["time", "residual_flux", "eclipse_mask"]
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            frame = pd.read_csv(zf.open("lightcurve.csv"), usecols=columns)
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return np.nan
+    use = frame.residual_flux.notna() & ~frame.eclipse_mask.astype(bool)
+    time, flux = frame.time[use].to_numpy(float), frame.residual_flux[use].to_numpy(float)
+    steps = np.diff(flux)[np.diff(time) < MAX_NEIGHBOR_GAP_DAYS]
+    if steps.size < 2:
+        return np.nan
+    # 1.4826 scales a median absolute deviation to sigma; a difference has sqrt(2) sigma.
+    noise = 1.4826 * np.median(np.abs(steps - np.median(steps))) / np.sqrt(2)
+    scatter = 1.4826 * np.median(np.abs(flux - np.median(flux)))
+    return float(scatter / noise) if noise > 0 else np.nan
 
 
 def extract_figures(archive: Path, event_index: int, out_dir: Path) -> str:
@@ -428,12 +503,13 @@ def build_shortlist(
         cached = cached_lightcurves(target, host.get("mission", "TESS"), cache_dir, None)
         files = cached[1] if cached else []
         n_conj = distinct_conjunctions(group.t0.to_numpy(), group.binary_period_days.iloc[0])
+        variability = variability_ratio(archive_path(run_dir, target))
         for event in group.to_dict("records"):
             index = int(event["event_id"].rsplit("#", 1)[1]) - 1
             row = dict(
                 event, **{k: host.get(k) for k in ("tic", "kic", "ra_deg", "dec_deg", "mag")}
             )
-            row.update(distinct_conjunctions=n_conj)
+            row.update(distinct_conjunctions=n_conj, variability_ratio=variability)
             row.update(orbit_constraints(result, index))
             row.update(event_centroid(files, event["t0"], event["duration"]))
             row.update(classify_event(event, host, refs))
@@ -442,7 +518,9 @@ def build_shortlist(
             figures = out_dir / "figures" / event["event_id"].replace(" ", "_").replace("#", "_")
             row["figures"] = extract_figures(archive_path(run_dir, target), index, figures)
             rows.append(row)
-    table = pd.DataFrame(rows, columns=[*SHORTLIST_COLUMNS, "centroid_ok", "dist_to_gap"])
+    table = pd.DataFrame(
+        rows, columns=[*SHORTLIST_COLUMNS, "centroid_ok", "dist_to_gap", "raw_depth"]
+    )
     known = table[table.novelty.isin(KNOWN)]
     candidates = table[~table.novelty.isin(KNOWN)]
     eclipses = {t: model_eclipse(archive_path(run_dir, t)) for t in candidates.target.unique()}

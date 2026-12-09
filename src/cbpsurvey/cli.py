@@ -41,6 +41,18 @@ def _catalog_parser(sub: argparse._SubParsersAction) -> None:
     young.add_argument("--max-age-myr", type=float, default=500.0)
     young.add_argument("--workers", type=int, default=4)
 
+    obaf = actions.add_parser("ijspeert", help="TESS OBAF EBs of IJspeert et al. (2024)")
+    obaf.add_argument("--raw", type=Path, default=Path("data/raw"))
+    obaf.add_argument("--config", type=Path, required=True, help="Selection YAML")
+    obaf.add_argument("--out", type=Path, required=True, help="Output catalog directory")
+    obaf.add_argument(
+        "--surveyed",
+        type=Path,
+        action="append",
+        default=[],
+        help="Selected catalog already searched (repeat); its TICs are skipped",
+    )
+
 
 def _run_catalog(args: argparse.Namespace) -> None:
     from .catalog import fetch, release
@@ -68,6 +80,30 @@ def _run_catalog(args: argparse.Namespace) -> None:
             workers=min(args.workers, 8),
         )
         log.info("Wrote %s", path)
+    elif args.action == "ijspeert":
+        log.info("Wrote %s", _write_ijspeert(args))
+
+
+def _write_ijspeert(args: argparse.Namespace) -> Path:
+    import json
+
+    from .catalog import fetch, ijspeert, normalize, sources
+
+    names = ("ijspeert2024", "zasche2022_double", "zasche2022_quad", "ding2024")
+    tables = fetch.load_tables(args.raw, [s for s in sources.SOURCES if s.name in names])
+    manifest = json.loads((args.raw / "manifest.json").read_text())
+    multiple = normalize.tic_set(tables["zasche2022_double"]) | normalize.tic_set(
+        tables["zasche2022_quad"]
+    )
+    return ijspeert.write_selection(
+        tables["ijspeert2024"],
+        args.config,
+        args.out,
+        multiple=multiple,
+        contact=normalize.tic_set(tables["ding2024"]),
+        surveyed_catalogs=args.surveyed,
+        sources={name: manifest.get(name) for name in names},
+    )
 
 
 def _search_parser(sub: argparse._SubParsersAction) -> None:
