@@ -68,3 +68,17 @@ Welsh et al. visually inspected 750 binaries after trying eclipse subtraction an
 - Publish the input catalog snapshot, selection cuts, number of targets searched successfully, search settings, and blind recovery and false-alarm results.
 - Deliver a machine-readable candidate shortlist with target IDs, event epochs and uncertainties, depth, duration, signal-to-noise, binary phase, number of distinct conjunctions, plausible period range if constrained, and novelty and vetting notes. Attach original/residual event panels, folded eclipse diagnostics, and a follow-up priority for each entry.
 - Report known recoveries separately. If no previously unreported signal passes the fixed criteria, publish the empty shortlist with the survey sensitivity and rejection counts.
+
+## Manual vetting
+
+[The candidate index](for_manual_vetting/index.csv) lists new circumbinary
+signals awaiting follow-up, one row per event. Each row records the manual
+assessment and links to its three plots using repository-relative paths.
+Exclude every catalogued benchmark host, including events at other epochs on
+that host. Use the latest manual assessment when a pipeline shortlist still
+contains a rejected event. Historical review material is in
+`reviewed_vetting/`, and recovery outputs are in `benchmarks/`.
+
+The [run results index](docs/run-results.md) covers catalog searches, benchmark
+diagnostics, injection tests and retries. Each local run directory also contains
+a `RESULTS.md` pointing to its evidence.

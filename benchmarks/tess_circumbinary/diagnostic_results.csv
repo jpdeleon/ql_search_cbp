@@ -1,0 +1,6 @@
+system,target,sectors,published_binary_period_days,reference_windows,status,failure_reason,published_binary_eccentricity,eccentricity_delta,fitted_binary_period_days,period_delta_seconds,period_delta_ppm,fitted_epoch_bjd,primary_phase_offset_cycles,primary_timings,secondary_timings,fitted_secondary_phase,fitted_eccentricity,fitted_inclination_deg,usable_cadences,triggers,orbit_hypotheses
+Kepler-413,TIC 298969838,15,10.116146,0,failed,No resolved binary eclipse in the fitted model,,,,,,,,,,,,,,,
+Kepler-38,TIC 158316612,9,18.7952679,0,failed,No resolved binary eclipse in the fitted model,,,,,,,,,,,,,,,
+Kepler-64,TIC 170348142,5,20.000214,0,failed,No resolved binary eclipse in the fitted model,,,,,,,,,,,,,,,
+BEBOP-3,TIC 289949453,10,13.2176621,0,ok,,0.063,0.0018946947331973246,13.217661011541281,-0.094,-0.082,2459590.43777702,0.0,16.0,18.0,0.507641076598953,0.06489469473319733,88.92936593562588,159147.0,10.0,0.0
+Kepler-1661,TIC 164886585,8,28.162539,0,ok,,0.112,0.016998271340493046,28.162648674331763,9.4759,3.894,2459454.5732870437,0.0004,8.0,4.0,0.5602528317544276,0.12899827134049305,88.79974446239225,139812.0,0.0,0.0

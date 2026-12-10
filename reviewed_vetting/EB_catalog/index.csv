@@ -1,0 +1,10 @@
+file_prefix,list_2026_12_02,target,event_id,t0_bjd,depth_ppt,duration_h,snr,binary_period_days,segment,novelty,status_2026_12_07
+rejected_TIC192111972_1,shortlist,TIC 192111972,TIC 192111972#1,2459598.5905286106,15.0,4.4,147.9,22.837725171861663,47,new,"rejected: binary model misses an eclipse: TIC 192111972#1 is 15 ppt, 4.4 h outside the fitted eclipses (model eclipse 19 ppt, 6.9 h)"
+rejected_TIC86182628_1,shortlist,TIC 86182628,TIC 86182628#1,2459662.032303474,22.3,5.2,90.4,26.54416279921943,49,new,"rejected: binary model misses an eclipse: TIC 86182628#1 is 22 ppt, 5.2 h outside the fitted eclipses (model eclipse 29 ppt, 8.0 h)"
+rejected_TIC117516791_1,shortlist,TIC 117516791,TIC 117516791#1,2460173.3830934414,16.2,2.5,27.9,19.4493683804893,68,new,"rejected: binary model misses an eclipse: TIC 117516791#1 is 16 ppt, 2.5 h outside the fitted eclipses (model eclipse 20 ppt, 3.7 h)"
+rejected_TIC191965113_4,shortlist,TIC 191965113,TIC 191965113#4,2458863.212414415,4.4,4.6,14.5,20.825892078489616,20,new,"rejected: binary model misses an eclipse: TIC 191965113#1 is 69 ppt, 4.2 h outside the fitted eclipses (model eclipse 65 ppt, 5.8 h)"
+rejected_TIC191965113_5,shortlist,TIC 191965113,TIC 191965113#5,2460289.613989118,4.4,3.9,12.8,20.825892078489616,73,new,"rejected: binary model misses an eclipse: TIC 191965113#1 is 69 ppt, 4.2 h outside the fitted eclipses (model eclipse 65 ppt, 5.8 h)"
+rejected_TIC142865103_7,tertiary_candidates,TIC 142865103,TIC 142865103#7,2459408.78933583,72.2,5.7,381.9,13.341224956429516,40,new,"rejected: binary model misses an eclipse: TIC 142865103#1 is 109 ppt, 5.3 h outside the fitted eclipses (model eclipse 5 ppt, 10.8 h)"
+tertiary_TIC318825030_3,tertiary_candidates,TIC 318825030,TIC 318825030#3,2461072.515964745,46.0,5.3,23.0,5.184927841398695,99,new,tertiary
+tertiary_TIC318825030_8,tertiary_candidates,TIC 318825030,TIC 318825030#8,2461072.9206277584,33.9,1.4,17.8,5.184927841398695,99,new,tertiary
+known_TIC269701147_3,known_recoveries,TIC 269701147,TIC 269701147#3,2459612.028030266,1.0,4.0,19.2,8.880321770535975,48,known_toi_event,known
