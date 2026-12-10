@@ -1,0 +1,5 @@
+# Stellar eclipse diagnostics for the five geometry retries
+
+The [comparison table](eclipse_audit.csv) pairs each retry with its baseline fit on identical photometry. BEBOP-3's median absolute residual inside the fitted primary mask fell from 1.05 to 0.60 ppt and its secondary residual fell from 0.49 to 0.39 ppt. Kepler-1661 gained four measured secondary timings with a median absolute timing offset of 7.72 minutes. The other three systems failed the resolved-eclipse check in both runs. Eclipse coverage for those failures remains undetermined.
+
+Run `uv run python benchmarks/tess_circumbinary/eclipse_audit.py runs/exoplanet_eu_tess` after scoring both variants. Each masked cadence is assigned to the closer fitted primary or secondary center in orbital phase. The residual is the absolute difference between normalized input flux and the binary model, aggregated over that fit's mask. The mask can change between fits. The timing statistic uses the absolute observed-minus-calculated offset of individually measured eclipses. Empty measurements denote unavailable values. These descriptive comparisons use the same photometry that constrained the fit.
