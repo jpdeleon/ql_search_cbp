@@ -1,0 +1,9 @@
+step,remaining,rejected
+all events,110,0
+overlaps a stellar eclipse,38,72
+contact-recurrent residual,38,0
+repeats at a fixed binary phase,9,29
+coincides with events on other targets,9,0
+S/N < 12.0,0,9
+delta-BIC < 40.0,0,0
+box runs into a data gap,0,0
