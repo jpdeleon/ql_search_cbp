@@ -1,0 +1,27 @@
+system,target,mission,tic,period_days,epoch_bjd,secondary_phase,radius_sum_over_a,radius_ratio,mass_ratio,inclination_deg,eccentricity,omega_deg,flux_ratio,reference,reference_row,geometry_sources
+DP Leo,TIC 903484062,TESS,903484062,0.06236285648,2454914.832292019,,,,,,,,,https://doi.org/10.1051/0004-6361/201015942,Eq. 1; TT converted to TDB,
+OY Car,TIC 372519345,TESS,372519345,0.06312092545,2455354.496477,,,,,,,,,https://doi.org/10.1093/mnras/stz976,Table 1; BMJD + 2400000.5,
+V808 Aur,TIC 22592859,TESS,22592859,0.08137680939930556,2454833.207868,,,,,,,,,https://doi.org/10.3847/1538-4357/ad3bac,Schwope reference epoch and period in Leichty et al. 2024,
+NN Ser,TIC 172608008,TESS,172608008,0.1300801135,2447344.5258547,,,,,,,,,https://wrap.warwick.ac.uk/id/eprint/58930/1/WRAP_MNRAS-2014-Marsh-475-88.pdf,Marsh et al. 2014 linear ephemeris; BMJD + 2400000.5,
+Kepler-451,TIC 271164763,TESS,271164763,0.1257653,2454953.643,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 9472174; kirk2016; catalog/v20261202,
+NY Vir,TIC 175402069,TESS,175402069,0.1010169497,2458929.827,,,,,,,,,https://doi.org/10.3847/1538-4365/ac324a,TIC 175402069; prsa2022; catalog/v20261202,
+DD CrB,TIC 148785530,TESS,148785530,0.161770446,2455611.92657,,,,,,,,,https://academic.oup.com/mnras/article/547/2/stag290/8488779,Eq. 3; Wolf et al. 2021 linear ephemeris,
+BX Tri,TIC 285181196,TESS,285181196,0.1926343021,2458790.686,0.4970940503,,,,,,,,https://doi.org/10.3847/1538-4365/ac324a,TIC 285181196; prsa2022; catalog/v20261202,secondary_phase=prsa2022_2g
+RR Cae,TIC 219244444,TESS,219244444,0.3037035472,2458386.142,,,,,,,,,https://doi.org/10.3847/1538-4365/ac324a,TIC 219244444; prsa2022; catalog/v20261202,
+Kepler-47,TIC 271548206,TESS,271548206,7.4483776,2454970.694,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 10020423; kirk2016; catalog/v20261202,
+Kepler-413,TIC 298969838,TESS,298969838,10.1161484,2454972.982,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 12351927; kirk2016; catalog/v20261202,
+BEBOP-3,TIC 289949453,TESS,289949453,13.2176621,2459590.437745,,,,,,,,,https://doi.org/10.1093/mnras/staf1856,Table 1; stellar mid-eclipse,
+Kepler-1647,TIC 170344769,TESS,170344769,11.2588244,2454956.479,,,,0.7928663749,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 5473556; kirk2016; catalog/v20261202,mass_ratio=southworth2015
+TOI-1338,TIC 260128333,TESS,260128333,14.60858282,2458585.167,,,,,,,,,https://doi.org/10.3847/1538-4365/ac324a,TIC 260128333; prsa2022; catalog/v20261202,
+Kepler-38,TIC 158316612,TESS,158316612,18.7952663,2454971.668,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 6762829; kirk2016; catalog/v20261202,
+Kepler-35,TIC 271040768,TESS,271040768,20.733749,2454965.846,,,,0.9118008653,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 9837578; kirk2016; catalog/v20261202,mass_ratio=southworth2015
+Kepler-64,TIC 170348142,TESS,170348142,20.0002491,2454967.819,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 4862625; kirk2016; catalog/v20261202,
+Kepler-453,TIC 164457525,TESS,164457525,27.3220462,2454965.424,,,,0.2066807363,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 9632895; kirk2016; catalog/v20261202,mass_ratio=southworth2015
+Kepler-1661,TIC 164886585,TESS,164886585,28.1625998,2454976.717,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 6504534; kirk2016; catalog/v20261202,
+KIC 7177553,TIC 164413080,TESS,164413080,17.9964667,2454954.546,,,,0.945366046,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 7177553; kirk2016; catalog/v20261202,mass_ratio=southworth2015
+TIC 172900988,TIC 172900988,TESS,172900988,19.658025,2458878.3386,,,,,,,,,https://doi.org/10.3847/1538-3881/ac223a,Kostov et al. binary eclipse-selection ephemeris,
+Kepler-1660,TIC 122446960,TESS,122446960,18.6119616,2454966.865,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 5095269; kirk2016; catalog/v20261202,
+Kepler-16,TIC 299096355,TESS,299096355,41.0775867,2454965.658,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 12644769; kirk2016; catalog/v20261202,
+Kepler-34,TIC 272369124,TESS,272369124,27.7958079,2454979.723,,,,0.9740920525,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 8572936; kirk2016; catalog/v20261202,mass_ratio=southworth2015
+KIC 7821010,TIC 159719243,TESS,159719243,24.2382426,2454969.616,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 7821010; kirk2016; catalog/v20261202,
+KIC 9028474,TIC 270856764,TESS,270856764,124.9365792,2455010.673,,,,,,,,,https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/151/68,KIC 9028474; kirk2016; catalog/v20261202,

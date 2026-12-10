@@ -1,0 +1,9 @@
+event,pipeline_status_2026_12_09,manual_status,reason
+TIC 391461666#1,shortlist (pre-whitened pass),unconfirmed candidate,"V-shaped 4.7 ppt / 1.4 h dip, S/N 29; in raw aperture; centroid 1.0 sigma; needs follow-up"
+TIC 391461666#2,shortlist (pre-whitened pass),unconfirmed candidate,"V-shaped 4.1 ppt / 1.5 h dip, S/N 13; 351.8 d before #1; 5 h before a secondary eclipse; centroid 1.5 sigma"
+TIC 230128667#3,shortlist (pre-whitened pass),rejected,"leftover pulsation: oscillations as large as the dip throughout the window"
+TIC 6997783#1,shortlist,weak candidate,"single 3.5 ppt / 1.6 h dip, S/N 12.5; same phase flat in 7 other orbits; lies in a short noisy TESS-SPOC segment labelled s1751, 1.5 d before the data end"
+TIC 317863971#12,rejected: strictly periodic at 3.7337 d,rejected,"secondary eclipse (14 ppt) of a second EB in the aperture; its 60 ppt primaries (#1-#11) shift the centroid 22.7 sigma"
+TIC 89614511#3,rejected: strictly periodic at 4.1416 d,rejected,"the target's own eclipses; the binary model put its eclipses at the wrong times"
+TIC 288525633#1,rejected: absent from the raw aperture,rejected,"0.2 ppt in the raw aperture against 7.4 ppt detected: made by the light-curve correction next to a data gap"
+TIC 317863971#1,rejected: centroid shift,rejected,"centroid shift 22.7 sigma (contaminating EB primary)"

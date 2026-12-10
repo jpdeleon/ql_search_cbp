@@ -1,0 +1,41 @@
+target,aliases,review_role,source_line,survey_note,source_url
+DP Leo,,other_method_reference,33,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+OY Car,,other_method_reference,34,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+V808 Aur,,other_method_reference,35,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+NN Ser,,other_method_reference,36,Use for host cross-matching. No transit recovery is assumed. The source flags the planetary interpretation as debated.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-451,2M 1938+46,other_method_reference,39,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+NY Vir,,other_method_reference,42,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+DD CrB,,other_method_reference,44,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+BX Tri,,other_method_reference,45,Use for host cross-matching. No transit recovery is assumed. The source flags higher stellar multiplicity.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+RR Cae,,other_method_reference,46,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+KIC 3853259,,other_method_reference,47,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+HD 155555,HIP 84586,other_method_reference,48,Use for host cross-matching. No transit recovery is assumed. The source flags higher stellar multiplicity.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+WISPIT-2,,other_method_reference,49,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+OGLE-2007-BLG-349L,,other_method_reference,51,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-47,,transit_recovery,52,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-413,,transit_recovery,55,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+BEBOP-3,,rv_reference,56,Use as a radial-velocity reference. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-1647,,transit_recovery,57,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+TOI-1338,,transit_recovery,58,Score published transits of planet b. The RV discovery of planet c supplies no transit window.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-38,,transit_recovery,60,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-35,,transit_recovery,61,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-64,PH1,transit_recovery,62,Compare blind detections with published transit windows that overlap the observed light curve. The source flags higher stellar multiplicity.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-453,,transit_recovery,63,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+HD 143811,,other_method_reference,64,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-1661,,transit_recovery,65,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+KIC 7177553,,other_method_reference,66,Use for host cross-matching. No transit recovery is assumed. The source flags higher stellar multiplicity.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+TIC 172900988,,transit_recovery,67,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+PSR B1620-26,,other_method_reference,68,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-1660,,other_method_reference,69,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-16,,transit_recovery,70,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Kepler-34,,transit_recovery,71,Compare blind detections with published transit windows that overlap the observed light curve.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+KIC 7821010,,other_method_reference,72,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+HD 106906,,other_method_reference,73,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+KIC 9028474,KOI-3510; TIC 270856764,other_method_reference,74,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+OGLE-2018-BLG-1700L,,other_method_reference,75,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+b Cen,HD 129116,other_method_reference,76,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+OGLE-2019-BLG-1470,,other_method_reference,77,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+OGLE-2023-BLG-0836,,other_method_reference,78,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+Ross 458,,other_method_reference,79,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+WISPIT-1,,other_method_reference,80,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt
+2MASS J0103-5515,Delorme 1,other_method_reference,82,Use for host cross-matching. No transit recovery is assumed.,https://lesia.obspm.fr/perso/philippe-thebault/plan_circall.txt

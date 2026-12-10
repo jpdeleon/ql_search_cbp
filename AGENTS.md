@@ -48,3 +48,16 @@ Verify after start-up:
 - `ps -u $USER -o nlwp,pcpu,args` shows 1-2 threads per worker, at most ~100% CPU each.
 - `taskset -cp <pid>` lists at most 50 CPUs; `uptime` load stays well below 128; stop the job at once if it does not.
 - Run only one large job at a time, and watch load and free memory while it runs.
+
+# Run results and cleanup
+
+At the end of each run, write `RESULTS.md` in its output directory and update
+[the run index](docs/run-results.md). Record attempted and successful targets,
+raw events, and the final vetting or recovery outcome when available. For
+partial or failed runs, record what completed and why the rest failed.
+Link the saved tables, plots and catalog report used to verify the counts.
+
+On a rerun, check the current manifest, target statuses and published references
+before deleting obsolete generated outputs. Keep distinct experiments, input
+data, failure records and published products. Remove superseded shortlist
+exports and leftover plots once their replacements and provenance are verified.

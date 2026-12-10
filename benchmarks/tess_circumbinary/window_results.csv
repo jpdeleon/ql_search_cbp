@@ -1,0 +1,12 @@
+system,target,star,t0_bjd,covered,recovered,offset_hours,event_snr,duration_hours,segment,source,outcome,in_window_cadences,residual_depth_ppt
+TOI-1338,TIC 260128333,A,2458391.2516,False,False,,,8.5584,S3,Wang & Liu 2024 Table 1,uncovered,0.0,
+TOI-1338,TIC 260128333,A,2458483.9048,True,False,,,5.9564,S6,Wang & Liu 2024 Table 1,missed,179.0,2.8505714822905093
+TOI-1338,TIC 260128333,A,2458579.0423,True,True,0.4,9.239659827587534,11.5838,S10,Wang & Liu 2024 Table 1,recovered,339.0,2.8938285196405955
+TOI-1338,TIC 260128333,A,2459049.9515,True,False,,,7.1834,S27,Wang & Liu 2024 Table 1,missed,215.0,2.5827581757874585
+TOI-1338,TIC 260128333,A,2459238.2258,True,False,,,9.5885,S34,Wang & Liu 2024 Table 1,missed,288.0,2.5420589868202503
+TOI-1338,TIC 260128333,A,2459331.0148,True,False,,,5.8707,S37,Wang & Liu 2024 Table 1,missed,176.0,2.3430259726245906
+TOI-1338,TIC 260128333,A,2459989.6356,False,False,,,7.6709,S62,Wang & Liu 2024 Table 1,uncovered,0.0,
+TOI-1338,TIC 260128333,A,2460085.4243,True,True,0.04,8.319447083961443,10.2463,S65,Wang & Liu 2024 Table 1,recovered,308.0,2.8472857858927725
+TOI-1338,TIC 260128333,A,2460178.2853,True,False,,,6.2203,S68,Wang & Liu 2024 Table 1,missed,143.0,2.7695921801932366
+TIC 172900988,TIC 172900988,A,2458883.37,True,False,,,9.6,S21,"Kostov et al. 2021 section 2; 0.01 d rounded centers, half-last-digit tolerance; doi:10.3847/1538-3881/ac223a",missed,19.0,6.6380822397885675
+TIC 172900988,TIC 172900988,B,2458888.3,True,False,,,6.48,S21,"Kostov et al. 2021 section 2; 0.01 d rounded centers, half-last-digit tolerance; doi:10.3847/1538-3881/ac223a",missed,13.0,1.621541760388756
