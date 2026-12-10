@@ -1,0 +1,107 @@
+system,baseline_status,sector,eclipse,phase,half_width_minutes,expected_in_span,sampled_both_sides
+DP Leo,failed,22,primary,0.0,4.49012566656,422.0,358.0
+DP Leo,failed,22,secondary,,4.49012566656,,
+DP Leo,failed,45,primary,0.0,4.49012566656,386.0,360.0
+DP Leo,failed,45,secondary,,4.49012566656,,
+DP Leo,failed,46,primary,0.0,4.49012566656,412.0,376.0
+DP Leo,failed,46,secondary,,4.49012566656,,
+DP Leo,failed,49,primary,0.0,4.49012566656,367.0,275.0
+DP Leo,failed,49,secondary,,4.49012566656,,
+Kepler-413,failed,14,primary,0.0,60.0,3.0,3.0
+Kepler-413,failed,14,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,15,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,15,secondary,0.4959873058299293,60.0,2.0,1.0
+Kepler-413,failed,26,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,26,secondary,0.4959873058299293,60.0,3.0,3.0
+Kepler-413,failed,40,primary,0.0,60.0,3.0,2.0
+Kepler-413,failed,40,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,41,primary,0.0,60.0,3.0,3.0
+Kepler-413,failed,41,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,53,primary,0.0,60.0,3.0,2.0
+Kepler-413,failed,53,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,54,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,54,secondary,0.4959873058299293,60.0,3.0,2.0
+Kepler-413,failed,55,primary,0.0,60.0,3.0,2.0
+Kepler-413,failed,55,secondary,0.4959873058299293,60.0,3.0,3.0
+Kepler-413,failed,56,primary,0.0,60.0,3.0,3.0
+Kepler-413,failed,56,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,74,primary,0.0,60.0,3.0,2.0
+Kepler-413,failed,74,secondary,0.4959873058299293,60.0,3.0,1.0
+Kepler-413,failed,75,primary,0.0,60.0,3.0,3.0
+Kepler-413,failed,75,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,80,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,80,secondary,0.4959873058299293,60.0,3.0,2.0
+Kepler-413,failed,81,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,81,secondary,0.4959873058299293,60.0,3.0,2.0
+Kepler-413,failed,82,primary,0.0,60.0,3.0,3.0
+Kepler-413,failed,82,secondary,0.4959873058299293,60.0,2.0,2.0
+Kepler-413,failed,83,primary,0.0,60.0,2.0,2.0
+Kepler-413,failed,83,secondary,0.4959873058299293,60.0,3.0,3.0
+BEBOP-3,ok,19,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,19,secondary,,60.0,,
+BEBOP-3,ok,20,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,20,secondary,,60.0,,
+BEBOP-3,ok,26,primary,0.0,60.0,1.0,1.0
+BEBOP-3,ok,26,secondary,,60.0,,
+BEBOP-3,ok,40,primary,0.0,60.0,3.0,3.0
+BEBOP-3,ok,40,secondary,,60.0,,
+BEBOP-3,ok,47,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,47,secondary,,60.0,,
+BEBOP-3,ok,53,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,53,secondary,,60.0,,
+BEBOP-3,ok,59,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,59,secondary,,60.0,,
+BEBOP-3,ok,60,primary,0.0,60.0,2.0,2.0
+BEBOP-3,ok,60,secondary,,60.0,,
+BEBOP-3,ok,73,primary,0.0,60.0,2.0,1.0
+BEBOP-3,ok,73,secondary,,60.0,,
+BEBOP-3,ok,74,primary,0.0,60.0,2.0,1.0
+BEBOP-3,ok,74,secondary,,60.0,,
+Kepler-38,failed,14,primary,0.0,60.0,1.0,1.0
+Kepler-38,failed,14,secondary,0.498553149100729,60.0,2.0,2.0
+Kepler-38,failed,40,primary,0.0,60.0,1.0,1.0
+Kepler-38,failed,40,secondary,0.498553149100729,60.0,2.0,2.0
+Kepler-38,failed,41,primary,0.0,60.0,2.0,2.0
+Kepler-38,failed,41,secondary,0.498553149100729,60.0,1.0,1.0
+Kepler-38,failed,53,primary,0.0,60.0,2.0,1.0
+Kepler-38,failed,53,secondary,0.498553149100729,60.0,1.0,1.0
+Kepler-38,failed,55,primary,0.0,60.0,2.0,2.0
+Kepler-38,failed,55,secondary,0.498553149100729,60.0,1.0,1.0
+Kepler-38,failed,74,primary,0.0,60.0,1.0,0.0
+Kepler-38,failed,74,secondary,0.498553149100729,60.0,2.0,2.0
+Kepler-38,failed,75,primary,0.0,60.0,2.0,2.0
+Kepler-38,failed,75,secondary,0.498553149100729,60.0,1.0,1.0
+Kepler-38,failed,80,primary,0.0,60.0,1.0,1.0
+Kepler-38,failed,80,secondary,0.498553149100729,60.0,1.0,0.0
+Kepler-38,failed,81,primary,0.0,60.0,1.0,1.0
+Kepler-38,failed,81,secondary,0.498553149100729,60.0,2.0,2.0
+Kepler-64,failed,14,primary,0.0,60.0,2.0,1.0
+Kepler-64,failed,14,secondary,0.3927042980730407,60.0,1.0,1.0
+Kepler-64,failed,15,primary,0.0,60.0,1.0,1.0
+Kepler-64,failed,15,secondary,0.3927042980730407,60.0,1.0,1.0
+Kepler-64,failed,75,primary,0.0,60.0,1.0,1.0
+Kepler-64,failed,75,secondary,0.3927042980730407,60.0,1.0,1.0
+Kepler-64,failed,81,primary,0.0,60.0,2.0,2.0
+Kepler-64,failed,81,secondary,0.3927042980730407,60.0,1.0,1.0
+Kepler-64,failed,82,primary,0.0,60.0,1.0,1.0
+Kepler-64,failed,82,secondary,0.3927042980730407,60.0,2.0,2.0
+Kepler-1661,ok,14,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,14,secondary,,60.0,,
+Kepler-1661,ok,26,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,26,secondary,,60.0,,
+Kepler-1661,ok,40,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,40,secondary,,60.0,,
+Kepler-1661,ok,41,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,41,secondary,,60.0,,
+Kepler-1661,ok,53,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,53,secondary,,60.0,,
+Kepler-1661,ok,54,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,54,secondary,,60.0,,
+Kepler-1661,ok,80,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,80,secondary,,60.0,,
+Kepler-1661,ok,81,primary,0.0,60.0,1.0,1.0
+Kepler-1661,ok,81,secondary,,60.0,,
+KIC 9028474,failed,14,primary,0.0,60.0,0.0,0.0
+KIC 9028474,failed,14,secondary,,60.0,,
+KIC 9028474,failed,15,primary,0.0,60.0,0.0,0.0
+KIC 9028474,failed,15,secondary,,60.0,,
