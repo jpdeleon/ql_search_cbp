@@ -1,0 +1,3 @@
+target,event_id,first_loss,after_exception,reason,priority,rank
+TIC 448313205,TIC 448313205#1,coincides with events on other targets,vetting_rejected,centroid shift 4.5 sigma,medium,
+TIC 262696097,TIC 262696097#1,overlaps a stellar eclipse,coincides with events on other targets,,,
