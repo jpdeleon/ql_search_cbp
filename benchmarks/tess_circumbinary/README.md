@@ -21,6 +21,8 @@ DP Leo, Kepler-38, Kepler-413, and Kepler-64 failed the resolved-eclipse check. 
 
 ### Published-geometry diagnostic retries
 
+[Compare measured eclipse timing and subtraction residuals](eclipse_audit.md).
+
 Five targets were re-run on identical photometry with [additional published stellar parameters](diagnostic_priors.csv). These are separate diagnostic runs. Kepler-38, Kepler-413, and Kepler-64 still failed the resolved-eclipse check. The two fitted outliers illustrate the sensitivity of the model to its starting geometry.
 
 | Host | Catalog eccentricity | Baseline fit | Geometry-seeded fit | Baseline → diagnostic triggers |

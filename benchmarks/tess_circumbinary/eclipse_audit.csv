@@ -1,0 +1,15 @@
+system,target,run,status,failure_reason,eclipse,masked_cadences,measured_timings,median_abs_oc_minutes,median_abs_fit_residual_ppt
+Kepler-413,TIC 298969838,baseline,failed,No resolved binary eclipse in the fitted model,,,,,
+BEBOP-3,TIC 289949453,baseline,ok,,primary,3414.000000,16.000000,0.131023,1.047490
+BEBOP-3,TIC 289949453,baseline,ok,,secondary,3794.000000,18.000000,3.746994,0.485298
+Kepler-38,TIC 158316612,baseline,failed,No resolved binary eclipse in the fitted model,,,,,
+Kepler-64,TIC 170348142,baseline,failed,No resolved binary eclipse in the fitted model,,,,,
+Kepler-1661,TIC 164886585,baseline,ok,,primary,801.000000,8.000000,1.905593,7.513356
+Kepler-1661,TIC 164886585,baseline,ok,,secondary,0.000000,0.000000,,
+Kepler-413,TIC 298969838,published_geometry,failed,No resolved binary eclipse in the fitted model,,,,,
+Kepler-38,TIC 158316612,published_geometry,failed,No resolved binary eclipse in the fitted model,,,,,
+Kepler-64,TIC 170348142,published_geometry,failed,No resolved binary eclipse in the fitted model,,,,,
+BEBOP-3,TIC 289949453,published_geometry,ok,,primary,3372.000000,16.000000,0.103586,0.601142
+BEBOP-3,TIC 289949453,published_geometry,ok,,secondary,3118.000000,18.000000,1.856748,0.394818
+Kepler-1661,TIC 164886585,published_geometry,ok,,primary,784.000000,8.000000,1.850037,7.492158
+Kepler-1661,TIC 164886585,published_geometry,ok,,secondary,621.000000,4.000000,7.722241,12.225960
