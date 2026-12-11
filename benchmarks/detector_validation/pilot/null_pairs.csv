@@ -1,0 +1,17 @@
+target,trial,status_baseline,raw_baseline,survivors_baseline,error_baseline,status_local,raw_local,survivors_local,error_local,any_baseline,any_local
+TIC 125267683,null-0,ok,1,0,,ok,1,0,,False,False
+TIC 125267683,null-1,ok,0,0,,ok,0,0,,False,False
+TIC 153524455,null-0,ok,8,0,,ok,6,0,,False,False
+TIC 153524455,null-1,ok,10,0,,ok,11,0,,False,False
+TIC 262696097,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 262696097,null-1,ok,0,0,,ok,0,0,,False,False
+TIC 317050129,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 317050129,null-1,ok,0,0,,ok,0,0,,False,False
+TIC 339397374,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 339397374,null-1,ok,3,0,,ok,3,0,,False,False
+TIC 381447826,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 381447826,null-1,ok,1,0,,ok,1,0,,False,False
+TIC 428824125,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 428824125,null-1,ok,0,0,,ok,0,0,,False,False
+TIC 448313205,null-0,ok,0,0,,ok,0,0,,False,False
+TIC 448313205,null-1,ok,0,0,,ok,0,0,,False,False

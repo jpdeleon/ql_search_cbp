@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from detector import local_snr
 from quicklook import single_event as se
 
 from cbpsurvey.search.lightcurves import safe_name
@@ -191,9 +192,13 @@ def audit(run):
                                             se._point_scatter(nf) * np.sqrt(inv_n[0]),
                                             se._red_scale(nt, cs, duration, cad),
                                         )
+                                        local = local_snr(
+                                            nt, cs, center, duration, cad, se._point_scatter(nf)
+                                        )[0]
                                     prefix = null_path.parent.name
                                     row[prefix + "_noise_ppt"] = 1000 * noise
                                     row[prefix + "_box_snr"] = d[0] / noise
+                                    row[prefix + "_local_snr"] = local
                                 out.append(row)
     rows = pd.DataFrame(out)
     summaries = []
