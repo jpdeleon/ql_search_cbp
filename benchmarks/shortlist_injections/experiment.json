@@ -1,0 +1,19 @@
+{
+  "seed": 61211,
+  "targets": [
+    "TIC 428824125",
+    "TIC 153524455",
+    "TIC 262696097",
+    "TIC 448313205",
+    "TIC 317050129",
+    "TIC 381447826",
+    "TIC 339397374",
+    "TIC 125267683"
+  ],
+  "catalog": "catalog/ijspeert2024_v20261207/selected_ijspeert_detached.csv",
+  "sample": "benchmarks/shortlist_injections/sample.csv",
+  "cache": "data/lightcurves",
+  "cutoff": 0.5,
+  "nulls": 2,
+  "code_revision": "c8766bc"
+}

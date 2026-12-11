@@ -1,0 +1,17 @@
+target,trial,policy,eligible,both_shortlisted
+TIC 125267683,plant-3-0,frozen,2,False
+TIC 153524455,plant-1-0,frozen,2,False
+TIC 262696097,plant-2-0,frozen,2,False
+TIC 317050129,plant-0-0,frozen,2,False
+TIC 339397374,plant-2-0,frozen,2,False
+TIC 381447826,plant-1-0,frozen,2,False
+TIC 428824125,plant-0-0,frozen,2,False
+TIC 448313205,plant-3-0,frozen,2,False
+TIC 125267683,plant-3-0,shorter,2,False
+TIC 153524455,plant-1-0,shorter,2,False
+TIC 262696097,plant-2-0,shorter,2,False
+TIC 317050129,plant-0-0,shorter,2,False
+TIC 339397374,plant-2-0,shorter,2,False
+TIC 381447826,plant-1-0,shorter,2,False
+TIC 428824125,plant-0-0,shorter,2,False
+TIC 448313205,plant-3-0,shorter,2,False
