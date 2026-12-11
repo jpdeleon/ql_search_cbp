@@ -64,15 +64,30 @@ def summarize(out):
                         **rate(group, group[metric]),
                     )
                 )
-        twins = events[events.system_size == 2]
+        twins = plants[(plants.policy == policy) & (plants.system_size == 2)]
         for (target, trial), group in twins.groupby(["target", "trial"]):
             systems.append(
                 dict(
                     target=target,
                     trial=trial,
                     policy=policy,
-                    eligible=len(group),
-                    both_shortlisted=bool(len(group) == 2 and group.shortlisted.all()),
+                    eligible=int((~group.sham_match).sum()),
+                    both_shortlisted=bool(group.shortlisted.all())
+                    if not group.sham_match.any()
+                    else None,
+                )
+            )
+        complete_pairs = pd.DataFrame(
+            [r for r in systems if r["policy"] == policy and r["eligible"] == 2]
+        )
+        if not complete_pairs.empty:
+            rows.append(
+                dict(
+                    policy=policy,
+                    axis="all",
+                    value="all",
+                    metric="both_shortlisted",
+                    **rate(complete_pairs, complete_pairs.both_shortlisted),
                 )
             )
         controls = nulls[nulls.policy == policy]
