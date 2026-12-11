@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "run": "runs/ijspeert_end_to_end",
+    "seed": 61211,
+    "generation_base": "c8766bc",
+    "detector_sha256": null,
+    "scoring_revision": "b8bfefa"
+  },
+  "local": {
+    "run": "runs/detector_pilot",
+    "seed": 61211,
+    "generation_base": "c8766bc",
+    "detector_sha256": "b9d51f01ec412bb4f3f8ef7e3cdeb6ed4dafdffd76f273c9e8f57c0babe6ad9c",
+    "scoring_revision": "f9e04a1"
+  }
+}

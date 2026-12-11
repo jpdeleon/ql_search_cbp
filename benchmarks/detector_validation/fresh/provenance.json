@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "run": "runs/detector_fresh",
+    "seed": 927431,
+    "generation_base": "f9e04a1",
+    "detector_sha256": null,
+    "scoring_revision": "5d48c42"
+  },
+  "local": {
+    "run": "runs/detector_fresh_local",
+    "seed": 927431,
+    "generation_base": "f9e04a1",
+    "detector_sha256": "b9d51f01ec412bb4f3f8ef7e3cdeb6ed4dafdffd76f273c9e8f57c0babe6ad9c",
+    "scoring_revision": "5d48c42"
+  }
+}

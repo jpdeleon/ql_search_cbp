@@ -1,0 +1,19 @@
+target,trial,event,center,hours,depth,edge,event_id,reduction,outcome,snr,delta_bic_systematics,centroid_sigma_measured,detector
+TIC 124651804,plant-0-0,1,2459219.057312787,1.0,4.0,False,TIC 124651804#1,variable,shortlist,12.321807404046003,57.15407965558711,0.5853518094383164,baseline
+TIC 124651804,plant-2-0,1,2459217.536468442,4.0,1.0,False,,,no matching trigger,,,,baseline
+TIC 163008999,plant-1-1,1,2459370.4701064345,2.0,2.0,True,,,no matching trigger,,,,baseline
+TIC 166896407,plant-1-1,1,2459336.561646236,2.0,2.0,True,,,no matching trigger,,,,baseline
+TIC 234699869,plant-0-0,1,2459205.2534861453,1.0,4.0,False,TIC 234699869#1,plain,coincides with events on other targets,10.069520147893543,158.1998509761097,,baseline
+TIC 68632409,plant-1-0,1,2459032.373875863,2.0,2.0,False,,,no matching trigger,,,,baseline
+TIC 80603783,plant-0-0,1,2459218.2034091926,1.0,2.0,False,,,no matching trigger,,,,baseline
+TIC 94105671,plant-2-0,1,2459999.584286132,4.0,2.0,False,,,no matching trigger,,,,baseline
+TIC 94105671,plant-3-0,1,2459997.468530057,10.0,4.0,False,TIC 94105671#3,plain,coincides with events on other targets,7.917325714380764,322.49083725357013,,baseline
+TIC 124651804,plant-0-0,1,2459219.057312787,1.0,4.0,False,TIC 124651804#1,variable,S/N < 12.0,10.523924507701524,57.15407965558711,,local
+TIC 124651804,plant-2-0,1,2459217.536468442,4.0,1.0,False,TIC 124651804#1,variable,S/N < 12.0,7.0383089264424346,14.185208913599809,,local
+TIC 163008999,plant-1-1,1,2459370.4701064345,2.0,2.0,True,TIC 163008999#1,variable,overlaps a stellar eclipse,7.077484899272629,56.88836903977881,,local
+TIC 166896407,plant-1-1,1,2459336.561646236,2.0,2.0,True,TIC 166896407#1,plain,overlaps a stellar eclipse,7.072554815653469,24.405114105735265,,local
+TIC 234699869,plant-0-0,1,2459205.2534861453,1.0,4.0,False,,,no matching trigger,,,,local
+TIC 68632409,plant-1-0,1,2459032.373875863,2.0,2.0,False,TIC 68632409#1,variable,coincides with events on other targets,7.06767480794568,102.4597861494076,,local
+TIC 80603783,plant-0-0,1,2459218.2034091926,1.0,2.0,False,TIC 80603783#1,plain,S/N < 12.0,7.026367678989151,25.87970833021745,,local
+TIC 94105671,plant-2-0,1,2459999.584286132,4.0,2.0,False,TIC 94105671#1,plain,repeats at a fixed binary phase,10.227465888559564,10.345144350448209,,local
+TIC 94105671,plant-3-0,1,2459997.468530057,10.0,4.0,False,,,no matching trigger,,,,local

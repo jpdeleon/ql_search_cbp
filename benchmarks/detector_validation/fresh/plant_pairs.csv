@@ -1,0 +1,144 @@
+target,trial,event,center,hours,depth,edge,sham_match_baseline,detected_baseline,shortlisted_baseline,high_baseline,outcome_baseline,sham_match_local,detected_local,shortlisted_local,high_local,outcome_local,attributable
+TIC 124651804,plant-0-0,1,2459219.057312787,1.0,4.0,False,False,True,True,True,shortlist,False,True,False,False,S/N < 12.0,True
+TIC 124651804,plant-0-1,1,2458514.7863543327,1.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 124651804,plant-1-0,1,2459224.050367311,2.0,8.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 124651804,plant-1-1,1,2458512.307279032,2.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 124651804,plant-2-0,1,2459217.536468442,4.0,1.0,False,False,False,False,False,no matching trigger,False,True,False,False,S/N < 12.0,True
+TIC 124651804,plant-2-0,2,2459223.869812783,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 124651804,plant-2-1,1,2458511.2656464223,4.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 124651804,plant-3-0,1,2458494.307621537,10.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 124651804,plant-3-1,1,2459202.501481702,10.0,4.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 136310465,plant-0-0,1,2459804.065916086,1.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-0-0,2,2459817.271673481,1.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-0-1,1,2459822.8994958643,1.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-1-0,1,2459800.6922328253,2.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-1-1,1,2459799.0616405387,2.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-2-0,1,2459805.361775768,4.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-2-1,1,2459803.6825748165,4.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-3-0,1,2459822.4092146787,10.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 136310465,plant-3-1,1,2459798.0282832105,10.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-0-0,1,2459382.0282367286,1.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-0-1,1,2459384.6239987933,1.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-1-0,1,2459366.210405332,2.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-1-1,1,2459370.4701064345,2.0,2.0,True,False,False,False,False,no matching trigger,False,True,False,False,overlaps a stellar eclipse,True
+TIC 163008999,plant-2-0,1,2459385.089263077,4.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-2-1,1,2459372.525644752,4.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-3-0,1,2459364.509019654,10.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-3-0,2,2459383.1934833587,10.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 163008999,plant-3-1,1,2459369.5867791045,10.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 166896407,plant-0-0,1,2459343.589401565,1.0,8.0,False,False,True,False,False,vetting_rejected,False,True,False,False,vetting_rejected,True
+TIC 166896407,plant-0-1,1,2459349.508757705,1.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 166896407,plant-1-0,1,2459342.4324651468,2.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 166896407,plant-1-1,1,2459336.561646236,2.0,2.0,True,False,False,False,False,no matching trigger,False,True,False,False,overlaps a stellar eclipse,True
+TIC 166896407,plant-2-0,1,2459337.121368754,4.0,2.0,False,False,True,False,False,S/N < 12.0,False,True,False,False,S/N < 12.0,True
+TIC 166896407,plant-2-1,1,2459338.106090755,4.0,4.0,True,False,True,True,False,shortlist,False,True,True,False,shortlist,True
+TIC 166896407,plant-3-0,1,2459339.0630339715,10.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 166896407,plant-3-0,2,2459337.2102576634,10.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 166896407,plant-3-1,1,2459354.4044846785,10.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 172590987,plant-0-0,1,2459223.445009556,1.0,8.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 172590987,plant-0-1,1,2459223.46584275,1.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 172590987,plant-1-0,1,2459222.208905261,2.0,1.0,False,False,True,False,False,S/N < 12.0,False,True,False,False,S/N < 12.0,True
+TIC 172590987,plant-1-1,1,2459210.18803298,2.0,2.0,True,False,True,False,False,S/N < 12.0,False,True,False,False,S/N < 12.0,True
+TIC 172590987,plant-2-0,1,2459218.604742581,4.0,2.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 172590987,plant-2-1,1,2458481.514753588,4.0,4.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 172590987,plant-3-0,1,2459222.111683457,10.0,4.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 172590987,plant-3-0,2,2458481.931424428,10.0,4.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 172590987,plant-3-1,1,2459216.750568196,10.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 234699869,plant-0-0,1,2459205.2534861453,1.0,4.0,False,False,True,False,False,coincides with events on other targets,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-0-1,1,2459204.5937548345,1.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 234699869,plant-1-0,1,2459203.927077859,2.0,8.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 234699869,plant-1-1,1,2459224.5492233024,2.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-2-0,1,2459226.289456948,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-2-0,2,2459206.589612401,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-2-1,1,2459215.861832476,4.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-3-0,1,2459205.3243203904,10.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 234699869,plant-3-1,1,2459207.486842403,10.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 251159318,plant-0-0,1,2459205.598964337,1.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 251159318,plant-0-1,1,2459208.001757401,1.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 251159318,plant-1-0,1,2459218.439210114,2.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 251159318,plant-1-0,2,2459203.223935867,2.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 251159318,plant-1-1,1,2459208.098979968,2.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 251159318,plant-2-0,1,2459206.4878604054,4.0,8.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 251159318,plant-2-1,1,2458478.7242911723,4.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 251159318,plant-3-0,1,2459218.439210114,10.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 251159318,plant-3-1,1,2459207.0086971093,10.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-0-0,1,2459398.2635627906,1.0,4.0,False,False,True,True,True,shortlist,False,True,True,True,shortlist,True
+TIC 26489709,plant-0-1,1,2459410.0026286426,1.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-1-0,1,2459407.313709161,2.0,8.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 26489709,plant-1-1,1,2459401.433065082,2.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-2-0,1,2459406.5581451245,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-2-0,2,2459409.2359532486,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-2-1,1,2459397.651051564,4.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-3-0,1,2459401.841405868,10.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 26489709,plant-3-1,1,2459409.0317842546,10.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-0-0,1,2459210.883737992,1.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-0-1,1,2458494.1202591965,1.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-1-0,1,2459226.5018744143,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-1-0,2,2459221.571341622,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-1-1,1,2459202.709920968,2.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 269090915,plant-2-0,1,2459226.689372272,4.0,8.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 269090915,plant-2-1,1,2458501.2451901813,4.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-3-0,1,2459220.751895369,10.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 269090915,plant-3-1,1,2459226.981035379,10.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-0-0,1,2459385.179387343,1.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-0-1,1,2459384.1752259303,1.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-1-0,1,2459364.1347714607,2.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-1-1,1,2459384.159948225,2.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-2-0,1,2459380.632180959,4.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-2-1,1,2459386.955764692,4.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-3-0,1,2459380.9113472463,10.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-3-0,2,2459371.234896589,10.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 291329564,plant-3-1,1,2459370.272382449,10.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-0-0,1,2459334.7862575348,1.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-0-1,1,2459342.522454832,1.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-1-0,1,2459349.209958435,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-1-0,2,2459355.7237917264,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-1-1,1,2459358.695973021,2.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-2-0,1,2459351.543276617,4.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-2-1,1,2459339.355760331,4.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-3-0,1,2458616.8699776893,10.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 332877237,plant-3-1,1,2459358.890414405,10.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-0-0,1,2458426.776651509,1.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-0-1,1,2458431.3224415104,1.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-1-0,1,2458429.732182227,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-1-0,2,2458436.318194454,2.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-1-1,1,2458416.504460353,2.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-2-0,1,2458431.0738335177,4.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-2-1,1,2458433.898793152,4.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-3-0,1,2458412.089159778,10.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 369362290,plant-3-1,1,2458426.675263236,10.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-0-0,1,2460049.4508881127,1.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-0-1,1,2460065.189298887,1.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 468094286,plant-1-0,1,2460043.640652709,2.0,8.0,False,False,True,False,False,S/N < 12.0,False,True,False,False,S/N < 12.0,True
+TIC 468094286,plant-1-1,1,2460056.7032264504,2.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-2-0,1,2460066.2517895717,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-2-0,2,2460063.964771519,4.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-2-1,1,2460056.187022591,4.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-3-0,1,2460065.911514863,10.0,2.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 468094286,plant-3-1,1,2460056.5828560786,10.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-0-0,1,2459030.80580773,1.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-0-0,2,2459022.152944885,1.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-0-1,1,2459030.079412796,1.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-1-0,1,2459032.373875863,2.0,2.0,False,False,False,False,False,no matching trigger,False,True,False,False,coincides with events on other targets,True
+TIC 68632409,plant-1-1,1,2459029.3794068038,2.0,4.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-2-0,1,2459021.9793300945,4.0,4.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-2-1,1,2459023.3696274,4.0,8.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 68632409,plant-3-1,1,2459020.318183994,10.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 80603783,plant-0-0,1,2459218.2034091926,1.0,2.0,False,False,False,False,False,no matching trigger,False,True,False,False,S/N < 12.0,True
+TIC 80603783,plant-0-1,1,2459206.2383352346,1.0,4.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 80603783,plant-1-0,1,2459206.6619436266,2.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 80603783,plant-1-0,2,2459225.3628960657,2.0,4.0,False,False,True,False,False,S/N < 12.0,False,True,False,False,S/N < 12.0,True
+TIC 80603783,plant-1-1,1,2459205.884170505,2.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 80603783,plant-2-0,1,2458486.870423014,4.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 80603783,plant-2-1,1,2458485.724619825,4.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 80603783,plant-3-0,1,2459207.918877468,10.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 80603783,plant-3-1,1,2459219.661704351,10.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-0-0,1,2460000.450032025,1.0,8.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-0-1,1,2459279.172628888,1.0,1.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-1-0,1,2460003.26949701,2.0,1.0,False,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-1-1,1,2459265.6864421163,2.0,2.0,True,False,False,False,False,no matching trigger,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-2-0,1,2459999.584286132,4.0,2.0,False,False,False,False,False,no matching trigger,False,True,False,False,repeats at a fixed binary phase,True
+TIC 94105671,plant-2-1,1,2459284.443459418,4.0,4.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True
+TIC 94105671,plant-3-0,1,2459997.468530057,10.0,4.0,False,False,True,False,False,coincides with events on other targets,False,False,False,False,no matching trigger,True
+TIC 94105671,plant-3-0,2,2459260.741940988,10.0,4.0,False,False,True,False,False,coincides with events on other targets,False,True,False,False,coincides with events on other targets,True
+TIC 94105671,plant-3-1,1,2459275.5337356087,10.0,8.0,True,False,True,False,False,overlaps a stellar eclipse,False,True,False,False,overlaps a stellar eclipse,True

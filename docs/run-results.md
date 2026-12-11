@@ -4,6 +4,9 @@ Each local run under `runs/` has a `RESULTS.md` with its supporting files. Count
 
 | Run under `runs/` | Recorded outcome |
 | --- | --- |
+| [`detector_pilot`](../benchmarks/detector_validation/RESULTS.md) | 8/8 fitted pilot hosts, 138 raw triggers with local noise, 3/70 attributable plants shortlisted and 0/16 nulls. |
+| [`detector_fresh`](../benchmarks/detector_validation/fresh/comparison.csv) | Independent baseline, 16/20 fitted controls, 103 raw triggers, 8/143 attributable plants shortlisted and 0/32 nulls. |
+| [`detector_fresh_local`](../benchmarks/detector_validation/RESULTS.md) | Same independent cohort, 16/20 fitted controls, 107 raw triggers, 7/143 plants shortlisted and 0/32 nulls. |
 | [`ijspeert_end_to_end`](../benchmarks/shortlist_injections/RESULTS.md) | 8/8 controls fitted. 176 raw triggers across 87 control, planted and null trials (both passes). 3/70 attributable plants shortlisted, 2 high priority, 0/16 null realizations shortlisted. The shorter phase window changed neither outcome. |
 | `exoplanet_eu_tess` | 21/26 binary fits succeeded. 110 raw triggers. 2/9 covered reference windows recovered. |
 | `exoplanet_eu_tess/diagnostic` | 2/5 binary fits succeeded. 10 raw triggers. |
