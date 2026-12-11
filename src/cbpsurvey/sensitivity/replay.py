@@ -66,6 +66,10 @@ class SurveyPass:
         events = pd.concat([other, trial], ignore_index=True)
         events["common_time_targets"] = aggregate.count_common_time(events)
         events["common_time"] = events.common_time_targets >= aggregate.COMMON_TIME_MIN_TARGETS - 1
+        return self.rank_events(events, target, archive)
+
+    def rank_events(self, events, target, archive):
+        """Apply production gates and rank the complete flagged survey event table."""
         passed, _ = funnel(events, self.criteria)
         tables = []
         for host, group in passed.groupby("target"):
