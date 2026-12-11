@@ -1,0 +1,21 @@
+run,target,event_id,disposition,priority,rank,reason
+ijspeert2024_v20261207,TIC 139621206,TIC 139621206#1,vetting_rejected,high,,"strictly periodic at 3.8150 d, below the stability limit 103.1 d"
+ijspeert2024_v20261207,TIC 139621206,TIC 139621206#2,vetting_rejected,high,,"strictly periodic at 3.8150 d, below the stability limit 103.1 d"
+ijspeert2024_v20261207,TIC 139621206,TIC 139621206#3,vetting_rejected,high,,"strictly periodic at 3.8150 d, below the stability limit 103.1 d"
+ijspeert2024_v20261207,TIC 139621206,TIC 139621206#4,vetting_rejected,high,,"strictly periodic at 3.8150 d, below the stability limit 103.1 d"
+ijspeert2024_v20261207,TIC 139621206,TIC 139621206#5,vetting_rejected,high,,"strictly periodic at 3.8150 d, below the stability limit 103.1 d"
+ijspeert2024_v20261207,TIC 236099919,TIC 236099919#8,vetting_rejected,medium,,centroid shift 14.5 sigma
+ijspeert2024_v20261207,TIC 239154970,TIC 239154970#1,vetting_rejected,high,,"binary period matches TOI 1714.01: planet host, not an EB"
+ijspeert2024_v20261207,TIC 288525633,TIC 288525633#1,vetting_rejected,high,,"absent from the raw aperture: 0.2 ppt there, 7.4 ppt detected"
+ijspeert2024_v20261207,TIC 317863971,TIC 317863971#1,vetting_rejected,medium,,centroid shift 22.7 sigma
+ijspeert2024_v20261207,TIC 317863971,TIC 317863971#12,vetting_rejected,high,,"strictly periodic at 3.7337 d, below the stability limit 10.6 d"
+ijspeert2024_v20261207,TIC 327386590,TIC 327386590#1,vetting_rejected,medium,,centroid shift 17.3 sigma
+ijspeert2024_v20261207,TIC 43823321,TIC 43823321#1,vetting_rejected,medium,,centroid shift 6.7 sigma
+ijspeert2024_v20261207,TIC 69137239,TIC 69137239#1,vetting_rejected,medium,,centroid shift 14.5 sigma
+ijspeert2024_v20261207,TIC 6997783,TIC 6997783#1,shortlist,high,1.0,
+ijspeert2024_v20261207,TIC 89614511,TIC 89614511#3,vetting_rejected,medium,,"strictly periodic at 4.1416 d, below the stability limit 24.5 d"
+ijspeert2024_sines,TIC 147563141,TIC 147563141#1,vetting_rejected,medium,,centroid shift 103.5 sigma
+ijspeert2024_sines,TIC 230128667,TIC 230128667#3,shortlist,medium,3.0,
+ijspeert2024_sines,TIC 391461666,TIC 391461666#1,shortlist,high,1.0,
+ijspeert2024_sines,TIC 391461666,TIC 391461666#2,shortlist,high,2.0,
+ijspeert2024_sines,TIC 95992235,TIC 95992235#2,vetting_rejected,medium,,centroid shift 3.8 sigma

@@ -109,3 +109,7 @@ The survey is therefore sensitive to single transits deeper than about 4 ppt awa
 | TOI-1338 | 7 | 2 | 0 | 1 |
 
 Every system is recovered blind. The misses that fail the cut are at S/N 7–12 (TOI-1338 b transits are only a few ppt deep) or have low ΔBIC (Kepler-34, 2455508.33). The extra TOI-1338 event (t0 2460836.861, S/N 13.7, 12 h, 3 ppt) is a smooth dip that the controls cannot rule out.
+
+## End-to-end recovery
+
+[Held-out IJspeert experiment](../benchmarks/shortlist_injections/README.md) documents the full-trial injection mode, the paired veto comparison, and the command for replaying saved fits through the production shortlist.

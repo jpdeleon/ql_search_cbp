@@ -4,6 +4,7 @@ Each local run under `runs/` has a `RESULTS.md` with its supporting files. Count
 
 | Run under `runs/` | Recorded outcome |
 | --- | --- |
+| [`ijspeert_end_to_end`](../benchmarks/shortlist_injections/RESULTS.md) | 8/8 controls fitted. 176 raw triggers across 87 control, planted and null trials (both passes). 3/70 attributable plants shortlisted, 2 high priority, 0/16 null realizations shortlisted. The shorter phase window changed neither outcome. |
 | `exoplanet_eu_tess` | 21/26 binary fits succeeded. 110 raw triggers. 2/9 covered reference windows recovered. |
 | `exoplanet_eu_tess/diagnostic` | 2/5 binary fits succeeded. 10 raw triggers. |
 | `ijspeert2024_sine_test` | 768 paired trials. 35 recovered at baseline and 116 with prewhitening. |

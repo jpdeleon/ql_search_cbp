@@ -1,0 +1,11 @@
+{
+  "code_revision": "b8bfefa",
+  "inputs_sha256": {
+    "config/thresholds.yaml": "2e9febe7c1f6ce429b9a3a06f58312e7266cbf8e927a2cedaaa9f19edd04f62b",
+    "data/raw/novelty/manifest.json": "e2f9fbeccea838d15cb597f683c01779db94342d99588333c9d27ff53bc396ee",
+    "runs/ijspeert2024_v20261207/events.csv": "d73be380919ed9280e0d77de9b6907cb7ee668bf40330b9da996e397d2ed888d",
+    "runs/ijspeert2024_sines/events.csv": "f2b03ba2d8a889cff7031019678683e6a103219ed8d1b9534bd75856ed6158b3",
+    "benchmarks/shortlist_injections/sample.csv": "ba98f080357b38ebfb800e7d71d5f919c48c66c494f8c69f5e4f6868d900657f",
+    "catalog/ijspeert2024_v20261207/selected_ijspeert_detached.csv": "c89a3e8d04f2ecae2708f13c23d832034b37b09825ef34ec16ae0addacc64e7d"
+  }
+}
