@@ -1,0 +1,9 @@
+# Where the nine covered TESS windows were lost
+
+The [window audit](window_audit.csv) records seven windows without a matching blind trigger and two TOI-1338 triggers below the frozen S/N of 12. Both matches independently fail the numeric cut. In the production funnel both first encounter the repeated-binary-phase veto, which is applied before S/N. The archives contain the emitted triggers. The replay below measures the blind grid scores before peak selection.
+
+TIC 172900988 had 19 and 13 samples in its two windows. Neither contained an eclipse-masked cadence. The ratios of the median residual flux inside the window to the median in the flanks imply depths of 6.64 and 1.63 ppt. The raw-aperture estimates were 2.39 and 3.25 ppt.
+
+Run `uv run python benchmarks/tess_circumbinary/window_audit.py runs/exoplanet_eu_tess` after scoring. The script uses reference times only during this post-search audit. Flanks extend from half to 1.5 published durations on each side. The depth calculation uses finite flux measurements in each reduction and expresses the fractional drop from the flank median in ppt. Flank MAD measures local flux dispersion about the median and does not estimate correlated noise on a transit timescale. Neither match reaches manual review.
+
+Replaying the pinned single-event detector on each complete, gap-separated chunk reproduces the two recovered peak scores (9.24 on the residual reduction in sector 10 and 8.32 on the masked reduction in sector 65). All nine published durations fall within the residual and masked trial-grid ranges. For each of the seven misses, the maximum grid S/N at centers inside the published transit interval is below Quicklook's raw threshold of 7 on both reductions. For TIC 172900988 the two masked-reduction peaks are 3.44 and 2.40. These measurements describe the published interval; the window-matching rule also allows displaced centers.

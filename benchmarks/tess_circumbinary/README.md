@@ -4,6 +4,8 @@ This is a blind Quicklook CLI search of the 26 hosts in the [coverage audit](../
 
 ## Measured results
 
+[Trace the nine covered windows through detection and the S/N cut](window_audit.md).
+
 [Browse all 166 PNGs by target](figures/README.md). There are 152 baseline plots and 14 diagnostic plots. A successful fit has a light-curve and folded-eclipse plot even when it yields zero triggers. A failed fit produces no archive or PNG.
 
 Quicklook completed 21 of 26 baseline fits and produced 110 raw triggers. Among the two hosts with independent TESS timing references, it recovered **2 of 9 covered planetary transit windows (22.2%)**. Both matched events are on TOI-1338 b. This small positive-control sample does not measure population completeness.
