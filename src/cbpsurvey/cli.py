@@ -254,6 +254,20 @@ def _sensitivity_parser(sub: argparse._SubParsersAction) -> None:
     inj.add_argument("--prewhiten", action="store_true", help=PREWHITEN_HELP)
     inj.add_argument("--nulls", type=int, default=4, help="Planet-free simulations per target")
 
+    inj.add_argument(
+        "--end-to-end", action="store_true", help="Archive and rank complete independent trials"
+    )
+    inj.add_argument(
+        "--sample", type=Path, help="Fixed held-out CSV with target and mission columns"
+    )
+    replay = actions.add_parser("replay", help="Re-score complete end-to-end trial archives")
+    replay.add_argument("out", type=Path)
+    for parser in (inj, replay):
+        parser.add_argument("--baseline-run", type=Path, help="Production first-pass run")
+        parser.add_argument("--variable-run", type=Path, help="Production prewhitened run")
+        parser.add_argument("--criteria", type=Path, default=Path("config/thresholds.yaml"))
+        parser.add_argument("--references", type=Path, default=Path("data/raw/novelty"))
+
     renull = actions.add_parser("renull", help="Re-simulate nulls with the current null model")
     renull.add_argument("run_dir", type=Path)
     renull.add_argument("--workers", type=int, default=24, help="Processes (capped at 50)")
@@ -276,7 +290,38 @@ def _run_sensitivity(args: argparse.Namespace) -> None:
     elif args.action == "score-known":
         for path in commands.score_known(args.run_dir, args.criteria):
             log.info("Wrote %s", path)
+    elif args.action == "replay" or (args.action == "inject" and args.end_to_end):
+        from .sensitivity import experiment, replay
+        from .sensitivity.report import summarize
+
+        if not args.baseline_run or not args.variable_run:
+            raise ValueError("Specify --baseline-run and --variable-run for production context")
+        for directory in (args.baseline_run, args.variable_run):
+            if not (directory / "events.csv").is_file():
+                raise ValueError(f"Missing survey events in {directory}")
+        if args.action == "inject":
+            if args.prewhiten or args.sample is None:
+                raise ValueError(
+                    "Specify --sample for the held-out targets. Prewhitening is automatic."
+                )
+            experiment.generate_sample(
+                args.catalog,
+                args.sample,
+                args.cache,
+                args.out,
+                args.workers,
+                args.seed,
+                args.edge_cutoff,
+                args.nulls,
+                minutes_to_seconds(args.time_limit_min),
+            )
+        replay.score(args.out, args.baseline_run, args.variable_run, args.criteria, args.references)
+        summarize(args.out)
     elif args.action == "inject":
+        if args.sample or args.baseline_run or args.variable_run:
+            raise ValueError(
+                "Use --end-to-end to score a fixed sample against production survey runs"
+            )
         commands.run_injections(
             args.catalog,
             args.out,

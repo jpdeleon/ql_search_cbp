@@ -456,6 +456,11 @@ def variability_ratio(archive: Path) -> float:
             frame = pd.read_csv(zf.open("lightcurve.csv"), usecols=columns)
     except (OSError, KeyError, ValueError, zipfile.BadZipFile):
         return np.nan
+    return frame_variability_ratio(frame)
+
+
+def frame_variability_ratio(frame: pd.DataFrame) -> float:
+    """Variability statistic shared by archived and in-memory search results."""
     use = frame.residual_flux.notna() & ~frame.eclipse_mask.astype(bool)
     time, flux = frame.time[use].to_numpy(float), frame.residual_flux[use].to_numpy(float)
     steps = np.diff(flux)[np.diff(time) < MAX_NEIGHBOR_GAP_DAYS]

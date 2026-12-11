@@ -83,7 +83,7 @@ def event_rows(result: dict) -> list[dict]:
     return rows
 
 
-def flag_repeated_phase(events: pd.DataFrame) -> pd.Series:
+def flag_repeated_phase(events: pd.DataFrame, *, shorter_duration: bool = False) -> pd.Series:
     """True where another event of the same target sits at the same binary phase.
 
     A real planet transit should not recur at a fixed binary phase in
@@ -98,7 +98,8 @@ def flag_repeated_phase(events: pd.DataFrame) -> pd.Series:
         cycle = np.floor((group.t0.to_numpy() - group.t0.min()) / period + phase)
         window = np.maximum(group.duration.to_numpy() / period, MIN_PHASE_WINDOW)
         dphase = np.abs((phase[:, None] - phase[None, :] + 0.5) % 1 - 0.5)
-        close = (dphase < np.maximum(window[:, None], window[None, :])) & (
+        combine = np.minimum if shorter_duration else np.maximum
+        close = (dphase < combine(window[:, None], window[None, :])) & (
             cycle[:, None] != cycle[None, :]
         )
         flags.loc[group.index] = close.any(axis=1)
