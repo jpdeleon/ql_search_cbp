@@ -8,9 +8,9 @@ Signal transfer is measured by fitting an exposure-integrated trapezoid plus a l
 
 ## Veto exceptions
 
-TIC 448313205's 15.79-S/N trigger coincided with three other stars' events in sector 38. The planted target fell on camera 2 and the other stars on cameras 3 and 4. The observed signatures ranged from large eclipse-like target dips to a residual brightening at the planted center. A shared single-camera artifact has little support in these data; temporal coincidence alone cannot exclude a spacecraft-wide disturbance. Clearing only this event's common-time flag led to rejection by the existing centroid measurement at 4.5 sigma. The flux injections retain the observed centroids, so this test measures the pipeline decision and cannot identify a physical off-target source. [Coincident light-curve measurements](coincidences.csv) · [Full veto replay](veto_exceptions.csv)
+TIC 448313205's 15.79-S/N trigger coincided with three other stars' events in sector 38. The planted target fell on camera 2 and the other stars on cameras 3 and 4. The observed signatures ranged from large eclipse-like target dips to a residual brightening at the planted center. A shared single-camera artifact has little support in these data; temporal coincidence alone cannot exclude a spacecraft-wide disturbance. Clearing only this event's common-time flag led to rejection by the existing centroid measurement at 4.5 sigma. The flux injections retain the observed centroids, so this test measures the pipeline decision and cannot identify a physical off-target source. [Simultaneous light curves](coincidences.png) · [Coincident light-curve measurements](coincidences.csv) · [Full veto replay](veto_exceptions.csv)
 
-TIC 262696097's 14.33-S/N eclipse-overlap trigger had a residual depth of 3.68 ppt. The same epoch in the unchanged control measured 0.34 ppt. Ten other sampled cycles in the planted trial ranged from −0.30 to +0.23 ppt, with a median of −0.03 ppt. Clearing only this event's overlap flag exposed the common-time veto. Neither single exception recovered a finalist. [Same-phase windows](same_phase.csv) · [Full veto replay](veto_exceptions.csv)
+TIC 262696097's 14.33-S/N eclipse-overlap trigger had a residual depth of 3.68 ppt. The same epoch in the unchanged control measured 0.34 ppt. Ten other sampled cycles in the planted trial ranged from −0.30 to +0.23 ppt, with a median of −0.03 ppt. Clearing only this event's overlap flag exposed the common-time veto. Neither single exception recovered a finalist. [Residuals at matched binary phases](same_phase.png) · [Same-phase windows](same_phase.csv) · [Full veto replay](veto_exceptions.csv)
 
 ## Reproduce
 
@@ -20,4 +20,5 @@ From the repository root with the cached pilot and production surveys:
 source scripts/limits.sh
 capped 1 uv run --extra search python benchmarks/detector_validation/loss_audit.py runs/ijspeert_end_to_end benchmarks/detector_validation
 capped 1 uv run --extra search python benchmarks/detector_validation/veto.py runs/ijspeert_end_to_end benchmarks/detector_validation
+capped 1 uv run --extra search python benchmarks/detector_validation/veto_figure.py runs/ijspeert_end_to_end benchmarks/detector_validation
 ```
