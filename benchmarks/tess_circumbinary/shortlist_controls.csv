@@ -1,0 +1,3 @@
+run,fitted_targets,eligible_injections,raw_matches,frozen_matches,null_target_realizations,passing_null_events,final_false_candidates_per_null_target,results_sha256
+inject_v20261202_v4,44,680,242,70,176,0,0,9f7ca696f1fede469c5c379dced6ef4d5519d0fb6c8803b7f537ae0624bcd11b
+ijspeert2024_sines_inject,98,1532,424,111,392,0,0,bbc27cd5c4c66d324accd0b507984cf5a4a0809b45f42e9622ab9c97f356a67c

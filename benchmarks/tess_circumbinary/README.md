@@ -34,6 +34,8 @@ The diagnostic fits use literature geometry as input, so their closer agreement 
 
 ## Inputs and scoring
 
+[Follow reference windows through the production shortlist and compare synthetic controls](shortlist_audit.md).
+
 - [Binary priors](binary_priors.csv) gives the published binary period in days, reference primary epoch in BJD, and the source of each row. The Kepler binaries use the Kirk catalog, including the 17.996-day eclipsing pair in the multiple system KIC 7177553. Four systems use the Prša TESS catalog. The remaining systems use individual published ephemerides. Available geometry from the archived EB catalog accompanies those rows. Quicklook receives only binary information.
 - [Observations](observations.csv) identifies the exact 225 FITS products at MAST. Each TIC and sector has one light curve, using 120-second SPOC where available and TESS-SPOC elsewhere. Sector 21 of TIC 172900988 uses TESS-SPOC. The runner verifies TIC and sector against the FITS header. The CLI uses PDCSAP and its default quality mask.
 - [Observed planet transits](observed_transits.csv) gives independently published centers for two systems. Planet timing enters only after detection. The nine TOI-1338 b windows come from Wang & Liu (2024), Table 1. The two sector-21 crossings of TIC 172900988 b come from Kostov et al. (2021). The latter centers were reported to 0.01 day, so their matching tolerance includes 0.005 day for rounding. Future transit predictions and Kepler-era observations are excluded from TESS recovery.

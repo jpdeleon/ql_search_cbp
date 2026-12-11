@@ -1,0 +1,10 @@
+target,t0_bjd,raw_matches,after_funnel,outcome
+TIC 172900988,2458883.37,0,0,no matching raw trigger
+TIC 172900988,2458888.3,0,0,no matching raw trigger
+TIC 260128333,2458483.9048,0,0,no matching raw trigger
+TIC 260128333,2458579.0423,1,0,repeats at a fixed binary phase
+TIC 260128333,2459049.9515,0,0,no matching raw trigger
+TIC 260128333,2459238.2258,0,0,no matching raw trigger
+TIC 260128333,2459331.0148,0,0,no matching raw trigger
+TIC 260128333,2460085.4243,1,0,repeats at a fixed binary phase
+TIC 260128333,2460178.2853,0,0,no matching raw trigger
